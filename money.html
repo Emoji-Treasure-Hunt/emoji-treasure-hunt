@@ -225,6 +225,17 @@
             box-shadow: -5px 0 15px rgba(0, 243, 255, 0.15);
         }
 
+        .group-card.practice-card {
+            background: linear-gradient(90deg, rgba(6, 78, 59, 0.65), rgba(15, 23, 42, 0.9));
+            border: 1px solid rgba(0, 255, 102, 0.4);
+            box-shadow: 0 0 15px rgba(0, 255, 102, 0.12);
+        }
+
+        .group-card.practice-card:hover {
+            border-color: var(--neon-green);
+            box-shadow: -5px 0 20px rgba(0, 255, 102, 0.25);
+        }
+
         .group-card.vip-card {
             background: linear-gradient(90deg, rgba(45, 25, 5, 0.7), rgba(15, 23, 42, 0.9));
             border: 1px solid rgba(250, 204, 21, 0.35);
@@ -237,6 +248,7 @@
         }
 
         .group-info h3 { margin: 0 0 4px 0; font-family: 'Orbitron', sans-serif; font-size: 1.05rem; color: #fff; text-shadow: 0 0 5px var(--neon-blue); }
+        .group-card.practice-card .group-info h3 { color: var(--neon-green); text-shadow: 0 0 8px rgba(0, 255, 102, 0.4); }
         .group-card.vip-card .group-info h3 { color: var(--neon-gold); text-shadow: 0 0 8px rgba(250, 204, 21, 0.5); }
         .group-info p { margin: 0; font-size: 0.85rem; color: #94a3b8; }
         
@@ -255,6 +267,13 @@
             box-shadow: 0 0 10px rgba(0,243,255,0.2) inset;
         }
         .group-btn:hover { background: var(--neon-blue); color: #000; box-shadow: 0 0 15px var(--neon-blue); }
+
+        .practice-btn {
+            color: var(--neon-green);
+            border-color: var(--neon-green);
+            box-shadow: 0 0 10px rgba(0, 255, 102, 0.2) inset;
+        }
+        .practice-btn:hover { background: var(--neon-green); color: #000; box-shadow: 0 0 15px var(--neon-green); }
 
         .vip-btn {
             color: var(--neon-gold);
@@ -746,7 +765,7 @@
         <div class="group-card" onclick="selectGame('treasure')" style="cursor: pointer;">
             <div class="group-info">
                 <h3>💎 Emoji Treasure Hunt</h3>
-                <p>Find the hidden emoji faster than your rival!</p>
+                <p>Find the hidden emoji faster than your rival (or Solo Bot)!</p>
             </div>
             <button class="group-btn">Play</button>
         </div>
@@ -754,15 +773,15 @@
         <div class="group-card" onclick="selectGame('emoji-question')" style="cursor: pointer;">
             <div class="group-info">
                 <h3>🧠 Emoji Question 1v1</h3>
-                <p>Pick 4 emojis &amp; outsmart your rival in 3 rounds!</p>
+                <p>Pick 4 emojis &amp; outsmart your rival (or Solo Bot) in 3 rounds!</p>
             </div>
             <button class="group-btn">Play</button>
         </div>
 
         <div class="group-card" onclick="selectGame('whot')" style="cursor: pointer;">
             <div class="group-info">
-                <h3>🃏 Naija Whot (2P / 3P)</h3>
-                <p>Choose 2 or 3 players on the emerald felt table!</p>
+                <h3>🃏 Naija Whot (2P / 3P / Solo)</h3>
+                <p>Play 2P, 3P, or Free Practice vs AI Bot on emerald felt!</p>
             </div>
             <button class="group-btn">Play</button>
         </div>
@@ -791,6 +810,15 @@
         <div class="user-panel">
             <span>👤 <strong id="lobby-display-user-2"></strong></span>
             <button class="btn-secondary" onclick="switchScreen('game-hub-screen')" style="margin-top: 0; padding: 6px 12px; font-size: 0.8rem;">← Arcade Lobby</button>
+        </div>
+
+        <!-- FREE PRACTICE CARD -->
+        <div class="group-card practice-card">
+            <div class="group-info">
+                <h3>🤖 Free Practice (Solo vs Bot)</h3>
+                <p>Stake: ₦0 (Free) | Warm up against AI Bot instantly!</p>
+            </div>
+            <button class="group-btn practice-btn" onclick="startPracticeTreasure()">Practice</button>
         </div>
 
         <p style="font-size: 0.85rem; color: #94a3b8; text-align: left; margin-bottom: 10px; text-transform: uppercase; font-family:'Orbitron',sans-serif;">Select a stake tier:</p>
@@ -874,6 +902,15 @@
 
         <div class="subtitle" style="margin-bottom: 12px;">
             Wallet Balance: <span id="eq-lobby-wallet" style="color: var(--neon-blue); font-weight: bold;">₦0.00</span>
+        </div>
+
+        <!-- FREE PRACTICE CARD -->
+        <div class="group-card practice-card">
+            <div class="group-info">
+                <h3>🤖 Free Practice (Solo vs Bot)</h3>
+                <p>Stake: ₦0 (Free) | 3 Rounds vs 🤖 Bot Riddle</p>
+            </div>
+            <button class="group-btn practice-btn" onclick="startPracticeEq()">Practice</button>
         </div>
 
         <p style="font-size: 0.85rem; color: #94a3b8; text-align: left; margin-bottom: 10px; text-transform: uppercase; font-family:'Orbitron',sans-serif;">Select Emoji Question Stake Tier:</p>
@@ -1047,7 +1084,7 @@
         <div id="eq-message" style="margin-top: 12px; font-size: 0.95rem; min-height: 24px;"></div>
     </div>
 
-    <!-- NAIJA WHOT LOBBY SCREEN (WITH 2-PLAYER / 3-PLAYER SELECTOR) -->
+    <!-- NAIJA WHOT LOBBY SCREEN (WITH 2-PLAYER / 3-PLAYER SELECTOR + FREE PRACTICE) -->
     <div id="whot-lobby-screen" class="screen-section">
         <h1><span class="app-logo">🃏</span> Naija Whot Arena</h1>
         <div class="subtitle" id="whot-mode-subtitle">Choose 2-Player 1v1 or 3-Player 3x Pot Table</div>
@@ -1064,6 +1101,15 @@
                 <button type="button" class="wallet-tab active" id="whot-count-2-btn" onclick="setWhotPlayerCount(2)">👤 2 Players (2x Pot)</button>
                 <button type="button" class="wallet-tab" id="whot-count-3-btn" onclick="setWhotPlayerCount(3)">👥 3 Players (3x Pot)</button>
             </div>
+        </div>
+
+        <!-- FREE PRACTICE CARD (RESPECTS 2P / 3P SELECTION) -->
+        <div class="group-card practice-card">
+            <div class="group-info">
+                <h3>🤖 Free Practice (Solo vs AI Bot)</h3>
+                <p id="whot-practice-desc">Stake: ₦0 (Free) | 2-Player Table vs Smart AI Bot</p>
+            </div>
+            <button class="group-btn practice-btn" onclick="startPracticeWhot()">Practice</button>
         </div>
 
         <p style="font-size: 0.85rem; color: #94a3b8; text-align: left; margin-bottom: 10px; text-transform: uppercase; font-family:'Orbitron',sans-serif;">Select Whot Stake Tier:</p>
@@ -1500,6 +1546,10 @@
     let selectedStake = 0;
     let selectedGroupName = "Micro Lounge";
     let activeGameMode = null;
+    let isPracticeMode = false;
+    let practiceBotTimeout = null;
+    let practiceWhotState = null;
+    let practiceEqState = null;
     let selectedWhotPlayerCount = 2;
     let latestLoungeStats = null;
     let treasureIndex = -1;
@@ -1580,6 +1630,15 @@
         return list;
     }
 
+    function shuffleLocalArray(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+    }
+
     function playSound(type) {}
 
     socket.on('connect', () => {
@@ -1620,6 +1679,13 @@
         const wActiveMap = latestLoungeStats
             ? (pc === 3 ? latestLoungeStats.whot3ActiveCounts : latestLoungeStats.whotActiveCounts)
             : {};
+
+        const practiceDesc = document.getElementById('whot-practice-desc');
+        if (practiceDesc) {
+            practiceDesc.innerText = pc === 3
+                ? 'Stake: ₦0 (Free) | 3-Player Table vs 2 Smart AI Bots'
+                : 'Stake: ₦0 (Free) | 2-Player Table vs Smart AI Bot';
+        }
 
         stakeTiers.forEach(stake => {
             const descEl = document.getElementById(`whot-desc-${stake}`);
@@ -1733,6 +1799,7 @@
         if (!pendingChallenge) return;
         const code = pendingChallenge;
         pendingChallenge = null;
+        isPracticeMode = false;
 
         socket.emit('register_session', { username: currentUser });
         socket.emit('accept_challenge', { username: currentUser, challengeCode: code }, (res) => {
@@ -1797,7 +1864,7 @@
     }
 
     // ==========================================
-    // EMOJI QUESTION 1v1 CLIENT LOGIC (4-EMOJI PICK & GUESS)
+    // EMOJI QUESTION 1v1 CLIENT LOGIC (MULTIPLAYER + FREE PRACTICE VS BOT)
     // ==========================================
     let eqTimerInterval = null;
     let eqTurnSecondsLeft = 20;
@@ -1812,7 +1879,7 @@
         });
     }
 
-    function startEqTurnCountdown(seconds) {
+    function startEqTurnCountdown(seconds, onTimeout = null) {
         clearInterval(eqTimerInterval);
         eqTurnSecondsLeft = Math.max(0, Number(seconds) || 20);
         const timerEl = document.getElementById('eq-timer');
@@ -1827,6 +1894,7 @@
             if (timerEl) timerEl.innerText = `${eqTurnSecondsLeft}s`;
             if (eqTurnSecondsLeft <= 0) {
                 clearInterval(eqTimerInterval);
+                if (typeof onTimeout === 'function') onTimeout();
             }
         }, 1000);
     }
@@ -1940,12 +2008,20 @@
     }
 
     function submitEqSet() {
-        if (eqSelectedEmojis.length !== 4 || !eqSecretEmoji || !currentRoomId) return;
+        if (eqSelectedEmojis.length !== 4 || !eqSecretEmoji) return;
         const lockBtn = document.getElementById('eq-lock-set-btn');
         if (lockBtn) {
             lockBtn.disabled = true;
             lockBtn.style.opacity = '0.5';
         }
+
+        if (isPracticeMode && practiceEqState) {
+            clearInterval(eqTimerInterval);
+            beginPracticeEqGuess([...eqSelectedEmojis], eqSecretEmoji);
+            return;
+        }
+
+        if (!currentRoomId) return;
         socket.emit('eq:submit_set', {
             roomId: currentRoomId,
             username: currentUser,
@@ -1969,10 +2045,240 @@
         }
     }
 
+    function startPracticeEq() {
+        const username = localStorage.getItem('emoji_current_user_secure') || currentUser;
+        if (!username) return alert("Please log in first!");
+        currentUser = username;
+
+        clearInterval(eqTimerInterval);
+        clearTimeout(practiceBotTimeout);
+        isPracticeMode = true;
+        selectedStake = 0;
+        activeGameMode = 'emoji-question';
+        activeChallengeCode = null;
+        gameActive = true;
+        eqSelectedEmojis = [];
+        eqSecretEmoji = null;
+        eqFullEmojiPool = buildClientEmojiPool();
+
+        practiceEqState = {
+            players: [username, '🤖 Bot Riddle'],
+            scores: { 1: 0, 2: 0 },
+            turnNumber: 0,
+            setterIndex: 0,
+            phase: 'SETTING',
+            shuffledEmojis: [],
+            secretEmoji: null
+        };
+
+        let userObj = getCurrentUserObj();
+        switchScreen('eq-game-screen');
+        document.getElementById('eq-active-title').innerText = '🤖 Free Practice Riddle';
+        document.getElementById('eq-opponent-name').innerText = '🤖 Bot Riddle';
+        document.getElementById('eq-current-stake').innerText = '0 (FREE)';
+        document.getElementById('eq-game-wallet').innerText = `₦${userObj.balance.toLocaleString('en-NG', {minimumFractionDigits: 2})}`;
+        document.getElementById('eq-message').innerText = '';
+        document.getElementById('eq-whatsapp-invite-box').style.display = 'none';
+
+        advancePracticeEqTurn();
+    }
+
+    function getPracticeEqScoresArray() {
+        if (!practiceEqState) return [];
+        return [
+            { username: practiceEqState.players[0], score: practiceEqState.scores[1] },
+            { username: practiceEqState.players[1], score: practiceEqState.scores[2] }
+        ];
+    }
+
+    function advancePracticeEqTurn() {
+        if (!practiceEqState || !isPracticeMode || !gameActive) return;
+        clearInterval(eqTimerInterval);
+        clearTimeout(practiceBotTimeout);
+
+        const st = practiceEqState;
+        if (st.turnNumber >= 6 && st.turnNumber % 2 === 0) {
+            if (st.scores[1] !== st.scores[2]) {
+                endPracticeEq();
+                return;
+            }
+        }
+
+        st.turnNumber += 1;
+        st.setterIndex = (st.turnNumber - 1) % 2;
+        st.phase = 'SETTING';
+        eqSelectedEmojis = [];
+        eqSecretEmoji = null;
+
+        updateEqScoreboardFromArrayOrMap(getPracticeEqScoresArray());
+        const roundNum = Math.ceil(st.turnNumber / 2);
+        document.getElementById('eq-round-badge').innerText = st.turnNumber > 6 ? 'SUDDEN DEATH' : `Round ${roundNum}/3`;
+
+        const banner = document.getElementById('eq-turn-banner');
+        const isUserSetter = st.setterIndex === 0;
+
+        if (isUserSetter) {
+            banner.innerHTML = `👉 <strong style="color: #00ff66;">YOUR TURN TO SET 4 EMOJIS</strong>`;
+            banner.style.borderColor = '#00ff66';
+            clearEqEmojiFilter();
+            renderEqSelectedSlots();
+            showEqSubView('eq-setter-view');
+
+            startEqTurnCountdown(20, () => {
+                if (!practiceEqState || !gameActive || practiceEqState.phase !== 'SETTING') return;
+                const autoPicked = shuffleLocalArray(eqFullEmojiPool).slice(0, 4);
+                beginPracticeEqGuess(autoPicked, autoPicked[0]);
+            });
+        } else {
+            banner.innerHTML = `⏳ <strong style="color: var(--neon-gold);">🤖 BOT RIDDLE IS PICKING 4 EMOJIS...</strong>`;
+            banner.style.borderColor = 'var(--neon-gold)';
+            document.getElementById('eq-waiting-text').innerText = 'Get ready! 🤖 Bot Riddle is choosing 4 emojis and marking 1 secret target.';
+            showEqSubView('eq-waiting-view');
+            startEqTurnCountdown(20);
+
+            practiceBotTimeout = setTimeout(() => {
+                if (!practiceEqState || !gameActive || practiceEqState.phase !== 'SETTING') return;
+                const botPicked = shuffleLocalArray(eqFullEmojiPool).slice(0, 4);
+                beginPracticeEqGuess(botPicked, botPicked[0]);
+            }, 1600);
+        }
+    }
+
+    function beginPracticeEqGuess(emojis, secretEmoji) {
+        if (!practiceEqState || !isPracticeMode || !gameActive) return;
+        clearInterval(eqTimerInterval);
+        clearTimeout(practiceBotTimeout);
+
+        const st = practiceEqState;
+        st.phase = 'GUESSING';
+        st.secretEmoji = secretEmoji;
+        st.shuffledEmojis = shuffleLocalArray(emojis);
+
+        const banner = document.getElementById('eq-turn-banner');
+        const isUserGuesser = st.setterIndex === 1;
+
+        if (isUserGuesser) {
+            banner.innerHTML = `🎯 <strong style="color: #00ff66;">YOUR TURN TO GUESS!</strong>`;
+            banner.style.borderColor = '#00ff66';
+            document.getElementById('eq-guess-prompt').innerText = 'Which emoji did 🤖 Bot Riddle mark as RIGHT?';
+
+            const box = document.getElementById('eq-guess-options');
+            box.innerHTML = '';
+            st.shuffledEmojis.forEach((emoji) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'box';
+                btn.style.aspectRatio = 'auto';
+                btn.style.padding = '16px';
+                btn.style.fontSize = '2.2rem';
+                btn.innerText = emoji;
+                btn.onclick = () => {
+                    if (!gameActive || !isPracticeMode) return;
+                    box.querySelectorAll('button').forEach((b) => (b.disabled = true));
+                    resolvePracticeEqTurn(emoji, false);
+                };
+                box.appendChild(btn);
+            });
+            showEqSubView('eq-guesser-view');
+
+            startEqTurnCountdown(8, () => {
+                if (!practiceEqState || !gameActive || practiceEqState.phase !== 'GUESSING') return;
+                resolvePracticeEqTurn(null, true);
+            });
+        } else {
+            banner.innerHTML = `⏳ <strong style="color: #ff003c;">🤖 BOT RIDDLE IS GUESSING...</strong>`;
+            banner.style.borderColor = '#ff003c';
+            document.getElementById('eq-waiting-text').innerText = `Shuffled set sent: ${st.shuffledEmojis.join('  ')} — Waiting for 🤖 Bot Riddle...`;
+            showEqSubView('eq-waiting-view');
+            startEqTurnCountdown(8);
+
+            practiceBotTimeout = setTimeout(() => {
+                if (!practiceEqState || !gameActive || practiceEqState.phase !== 'GUESSING') return;
+                const botGuess = st.shuffledEmojis[Math.floor(Math.random() * st.shuffledEmojis.length)];
+                resolvePracticeEqTurn(botGuess, false);
+            }, 2000);
+        }
+    }
+
+    function resolvePracticeEqTurn(guessedEmoji, timedOut) {
+        if (!practiceEqState || !isPracticeMode || !gameActive) return;
+        clearInterval(eqTimerInterval);
+        clearTimeout(practiceBotTimeout);
+
+        const st = practiceEqState;
+        st.phase = 'RESULT';
+
+        const setterNum = st.setterIndex + 1;
+        const guesserNum = (1 - st.setterIndex) + 1;
+        const setterName = st.players[st.setterIndex];
+        const guesserName = st.players[1 - st.setterIndex];
+
+        const isCorrect = !timedOut && guessedEmoji === st.secretEmoji;
+        if (isCorrect) {
+            st.scores[guesserNum] += 1;
+        } else {
+            st.scores[setterNum] += 1;
+        }
+
+        const pointWinnerName = isCorrect ? guesserName : setterName;
+        updateEqScoreboardFromArrayOrMap(getPracticeEqScoresArray());
+
+        document.getElementById('eq-result-emoji').innerText = st.secretEmoji || '🎯';
+        document.getElementById('eq-result-title').innerText = isCorrect
+            ? `Guessed Right! +1 to ${pointWinnerName}`
+            : timedOut
+            ? `Time Up! +1 to ${pointWinnerName}`
+            : `Wrong Pick! +1 to ${pointWinnerName}`;
+        document.getElementById('eq-result-sub').innerText = `Secret right emoji: ${st.secretEmoji}. Next turn starting shortly...`;
+        showEqSubView('eq-result-view');
+
+        practiceBotTimeout = setTimeout(() => {
+            if (!practiceEqState || !gameActive || !isPracticeMode) return;
+            advancePracticeEqTurn();
+        }, 3200);
+    }
+
+    function endPracticeEq() {
+        clearInterval(eqTimerInterval);
+        clearTimeout(practiceBotTimeout);
+        gameActive = false;
+
+        const st = practiceEqState;
+        const scoresArr = getPracticeEqScoresArray();
+        updateEqScoreboardFromArrayOrMap(scoresArr);
+
+        const winnerName = st.scores[1] > st.scores[2] ? st.players[0] : st.players[1];
+        const banner = document.getElementById('eq-turn-banner');
+        const msgEl = document.getElementById('eq-message');
+
+        if (winnerName === currentUser) {
+            banner.innerHTML = `<strong style="color: #00ff66;">🎉 PRACTICE VICTORY! YOU WON!</strong>`;
+            msgEl.innerHTML = `🎉 You beat 🤖 Bot Riddle (${st.scores[1]} - ${st.scores[2]})! Ready for real stakes?`;
+            showWinModal({
+                gameLabel: 'EMOJI QUESTION FREE PRACTICE',
+                title: 'YOU WON THE DUEL!',
+                amountText: '₦0 (PRACTICE)',
+                subtitle: `Final Score: ${st.scores[1]} - ${st.scores[2]} vs 🤖 Bot Riddle`,
+                emoji: '🧠🏆'
+            });
+        } else {
+            banner.innerHTML = `<strong style="color: #ff003c;">🤖 BOT RIDDLE WON PRACTICE!</strong>`;
+            msgEl.innerText = `🤖 Bot Riddle won (${st.scores[2]} - ${st.scores[1]}). Tap Back to Lobby to try again!`;
+        }
+
+        document.getElementById('eq-result-emoji').innerText = '🏆';
+        document.getElementById('eq-result-title').innerText = `${winnerName} Wins!`;
+        document.getElementById('eq-result-sub').innerText = 'Free practice match complete.';
+        showEqSubView('eq-result-view');
+    }
+
     function joinEqQueue(stakeAmount, roomTitle) {
         const username = localStorage.getItem('emoji_current_user_secure');
         if (!username) return alert("Please log in first!");
         currentUser = username;
+        isPracticeMode = false;
+        practiceEqState = null;
+        clearTimeout(practiceBotTimeout);
 
         let userObj = getCurrentUserObj();
         if (userObj.balance < stakeAmount) {
@@ -2031,6 +2337,7 @@
     }
 
     socket.on('eq:turn_start', (data) => {
+        if (isPracticeMode) return;
         currentRoomId = data.roomId || currentRoomId;
         gameActive = true;
         eqSelectedEmojis = [];
@@ -2074,6 +2381,7 @@
     });
 
     socket.on('eq:guess_phase', (data) => {
+        if (isPracticeMode) return;
         currentRoomId = data.roomId || currentRoomId;
         gameActive = true;
         document.getElementById('eq-whatsapp-invite-box').style.display = 'none';
@@ -2123,6 +2431,7 @@
     });
 
     socket.on('eq:turn_result', (data) => {
+        if (isPracticeMode) return;
         clearInterval(eqTimerInterval);
         updateEqScoreboardFromArrayOrMap(data.scores);
 
@@ -2138,6 +2447,7 @@
     });
 
     socket.on('eq:match_over', (data) => {
+        if (isPracticeMode) return;
         clearInterval(eqTimerInterval);
         gameActive = false;
         activeChallengeCode = null;
@@ -2200,22 +2510,182 @@
     }
 
     function leaveEqGame() {
-        if (gameActive) {
+        if (gameActive && !isPracticeMode) {
             alert("⚠️ You cannot leave while an active Emoji Question match is in progress!");
             return;
         }
         clearInterval(eqTimerInterval);
-        if (selectedStake > 0) {
+        clearTimeout(practiceBotTimeout);
+        gameActive = false;
+        if (!isPracticeMode && selectedStake > 0) {
             socket.emit('leave_queue', { username: currentUser, gameType: 'emoji-question' });
             selectedStake = 0;
             activeChallengeCode = null;
         }
+        isPracticeMode = false;
+        practiceEqState = null;
         activeGameMode = null;
         switchScreen('eq-lobby-screen');
         updateLobbyWallet();
     }
 
+    // ==========================================
+    // EMOJI TREASURE HUNT (MULTIPLAYER + FREE PRACTICE)
+    // ==========================================
+    function startPracticeTreasure() {
+        const username = localStorage.getItem('emoji_current_user_secure') || currentUser;
+        if (!username) return alert("Please log in first!");
+        currentUser = username;
+
+        clearInterval(timerInterval);
+        clearTimeout(practiceBotTimeout);
+        isPracticeMode = true;
+        selectedStake = 0;
+        selectedGroupName = "Free Practice (vs AI Bot)";
+        activeGameMode = 'treasure';
+        activeChallengeCode = null;
+
+        switchScreen('game-screen');
+        document.getElementById('display-user').innerText = username;
+        document.getElementById('active-group-title').innerText = "🤖 Free Practice Hunt";
+        document.getElementById('current-stake-display').innerText = "0 (FREE)";
+        updateWalletDisplay();
+        document.getElementById('whatsapp-invite-box').style.display = 'none';
+
+        const targetEmojis = ['💎', '🔑', '👑', '🪙', '🏆'];
+        currentTreasureEmoji = targetEmojis[Math.floor(Math.random() * targetEmojis.length)];
+        treasureIndex = Math.floor(Math.random() * 40);
+        document.getElementById('current-target-emoji').innerText = currentTreasureEmoji;
+
+        roomPlayers = [username, '🤖 Bot Rival'];
+        currentTurnPlayer = username;
+        isMyTurn = true;
+        gameActive = true;
+        matchTimeLeft = 60;
+        turnTimeLeft = 6;
+
+        document.getElementById('timer').innerText = matchTimeLeft + 's';
+        document.getElementById('message').innerText = `🤖 Practice match vs Bot Rival! Find ${currentTreasureEmoji} first!`;
+        updateTurnDisplay();
+
+        const gridEl = document.getElementById('game-grid');
+        gridEl.innerHTML = '';
+        for (let i = 0; i < 40; i++) {
+            const btn = document.createElement('button');
+            btn.classList.add('box');
+            btn.innerText = '📦';
+            btn.disabled = false;
+            btn.onclick = () => {
+                if (isMyTurn && gameActive) {
+                    selectBox(i, btn);
+                }
+            };
+            gridEl.appendChild(btn);
+        }
+
+        timerInterval = setInterval(() => {
+            if (!gameActive) return;
+
+            matchTimeLeft--;
+            turnTimeLeft--;
+
+            if (matchTimeLeft <= 0) {
+                document.getElementById('timer').innerText = '0s';
+                matchTimeLeft = 0;
+                gameActive = false;
+                clearInterval(timerInterval);
+                clearTimeout(practiceBotTimeout);
+                endPracticeTreasure(null, 'timeout');
+                return;
+            }
+
+            document.getElementById('timer').innerText = matchTimeLeft + 's';
+            updateTurnDisplay();
+
+            if (turnTimeLeft <= 0 && gameActive) {
+                passTurnToOpponent();
+            }
+        }, 1000);
+    }
+
+    function schedulePracticeTreasureBotTurn() {
+        clearTimeout(practiceBotTimeout);
+        if (!gameActive || !isPracticeMode || isMyTurn) return;
+
+        const delay = 1000 + Math.floor(Math.random() * 1000);
+        practiceBotTimeout = setTimeout(() => {
+            if (!gameActive || !isPracticeMode || isMyTurn) return;
+
+            const boxes = Array.from(document.querySelectorAll('#game-grid .box'));
+            const availableIndices = [];
+            boxes.forEach((b, idx) => {
+                if (!b.classList.contains('revealed') && !b.classList.contains('winner')) {
+                    availableIndices.push(idx);
+                }
+            });
+
+            if (availableIndices.length === 0) return;
+
+            const pickIdx = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+            const chosenBox = boxes[pickIdx];
+
+            if (pickIdx === treasureIndex) {
+                endPracticeTreasure('🤖 Bot Rival', 'treasure_found');
+            } else {
+                const decoy = decoyPool[Math.floor(Math.random() * decoyPool.length)];
+                chosenBox.classList.add('revealed');
+                chosenBox.innerText = decoy;
+                chosenBox.disabled = true;
+
+                currentTurnPlayer = currentUser;
+                isMyTurn = true;
+                turnTimeLeft = 6;
+                updateTurnDisplay();
+                boxes.forEach((b) => {
+                    if (!b.classList.contains('revealed')) b.disabled = false;
+                });
+                document.getElementById('message').innerText = "🤖 Bot Rival missed! Your turn!";
+            }
+        }, delay);
+    }
+
+    function endPracticeTreasure(winnerName, reason) {
+        clearInterval(timerInterval);
+        clearTimeout(practiceBotTimeout);
+        gameActive = false;
+
+        const boxes = document.querySelectorAll('#game-grid .box');
+        boxes.forEach((box, idx) => {
+            box.disabled = true;
+            if (idx === treasureIndex) {
+                box.innerText = currentTreasureEmoji;
+                box.classList.remove('revealed');
+                box.classList.add('winner');
+            }
+        });
+
+        if (reason === 'timeout') {
+            document.getElementById('message').innerHTML = `⏱️ Practice match timed out! Draw (Free Practice).`;
+            document.getElementById('turn-indicator').innerText = "Practice Draw";
+        } else if (winnerName === currentUser) {
+            document.getElementById('message').innerHTML = `🎉 You beat 🤖 Bot Rival in Free Practice! Ready for real stakes?`;
+            document.getElementById('turn-indicator').innerHTML = `<strong style="color: #00ff66;">🎉 Practice Victory!</strong>`;
+            showWinModal({
+                gameLabel: 'FREE PRACTICE VICTORY',
+                title: 'TREASURE FOUND!',
+                amountText: '₦0 (PRACTICE)',
+                subtitle: `You found ${currentTreasureEmoji} before 🤖 Bot Rival!`,
+                emoji: `${currentTreasureEmoji}🏆`
+            });
+        } else {
+            document.getElementById('message').innerHTML = `🤖 Bot Rival found ${currentTreasureEmoji} first! Tap Back to Lobby to try again.`;
+            document.getElementById('turn-indicator').innerHTML = `<strong style="color: #ff003c;">🤖 Bot Rival Won!</strong>`;
+        }
+    }
+
     function joinGameQueue(stakeAmount, groupName) {
+        isPracticeMode = false;
+        clearTimeout(practiceBotTimeout);
         selectedStake = stakeAmount;
         selectedGroupName = groupName;
         activeGameMode = 'treasure';
@@ -2266,6 +2736,7 @@
     }
 
     socket.on('match_found', (data) => {
+        isPracticeMode = false;
         currentRoomId = data.roomId;
         const currentUsername = localStorage.getItem('emoji_current_user_secure');
         roomPlayers = data.players; 
@@ -2376,14 +2847,15 @@
             turnEl.innerHTML = `👉 <strong style="color: #00ff66;">YOUR TURN!</strong> (${turnTimeLeft}s left)`;
             turnEl.style.borderColor = '#00ff66';
         } else {
-            turnEl.innerHTML = `⏳ <strong style="color: #ff003c;">OPPONENT'S TURN</strong> (${turnTimeLeft}s left)`;
+            const oppLabel = isPracticeMode ? "🤖 BOT'S TURN" : "OPPONENT'S TURN";
+            turnEl.innerHTML = `⏳ <strong style="color: #ff003c;">${oppLabel}</strong> (${turnTimeLeft}s left)`;
             turnEl.style.borderColor = '#ff003c';
         }
     }
 
     function passTurnToOpponent() {
         if (!gameActive) return;
-        const currentUsername = localStorage.getItem('emoji_current_user_secure');
+        const currentUsername = localStorage.getItem('emoji_current_user_secure') || currentUser;
         currentTurnPlayer = roomPlayers.find(p => p !== currentTurnPlayer);
         isMyTurn = (currentTurnPlayer === currentUsername);
         turnTimeLeft = 6; 
@@ -2397,10 +2869,13 @@
         });
 
         document.getElementById('message').innerText = isMyTurn ? "⏱️ Opponent timed out! It's your turn now!" : "⏱️ Your turn expired! Waiting for opponent...";
+        if (isPracticeMode && !isMyTurn) {
+            schedulePracticeTreasureBotTurn();
+        }
     }
 
     socket.on('opponent_played', (data) => {
-        if (!gameActive) return;
+        if (!gameActive || isPracticeMode) return;
         const boxes = document.querySelectorAll('#game-grid .box');
         const box = boxes[data.index];
         if (box && !box.classList.contains('revealed')) {
@@ -2422,6 +2897,7 @@
     });
 
     socket.on('game_over', (data) => {
+        if (isPracticeMode) return;
         clearInterval(timerInterval);
         gameActive = false;
         activeChallengeCode = null;
@@ -2469,7 +2945,7 @@
     });
 
     window.addEventListener('beforeunload', function (e) {
-        if (gameActive) {
+        if (gameActive && !isPracticeMode) {
             e.preventDefault();
             e.returnValue = '';
         }
@@ -3150,7 +3626,15 @@
     }
 
     function logout() {
-        if (gameActive) return;
+        if (gameActive && !isPracticeMode) return;
+        clearInterval(timerInterval);
+        clearInterval(whotTurnInterval);
+        clearInterval(eqTimerInterval);
+        clearTimeout(practiceBotTimeout);
+        gameActive = false;
+        isPracticeMode = false;
+        practiceWhotState = null;
+        practiceEqState = null;
         currentUser = null;
         selectedStake = 0;
         activeGameMode = null;
@@ -3383,18 +3867,22 @@
     }
 
     function returnToLobby() {
-        if (gameActive) {
+        if (gameActive && !isPracticeMode) {
             alert("⚠️ You cannot leave the room while an active match is in progress!");
             return;
         }
 
-        if (selectedStake > 0) {
+        clearInterval(timerInterval);
+        clearTimeout(practiceBotTimeout);
+        gameActive = false;
+
+        if (!isPracticeMode && selectedStake > 0) {
             socket.emit('leave_queue', { username: currentUser, gameType: activeGameMode || 'treasure' });
             selectedStake = 0;
             activeChallengeCode = null;
         }
 
-        clearInterval(timerInterval);
+        isPracticeMode = false;
         switchScreen('lobby-screen');
         updateLobbyWallet();
     }
@@ -3449,23 +3937,28 @@
         if (index === treasureIndex) {
             boxEl.classList.add('winner');
             boxEl.innerText = currentTreasureEmoji;
-            
-            socket.emit('player_won', {
-                roomId: currentRoomId,
-                winner: currentUser
-            });
+            if (isPracticeMode) {
+                endPracticeTreasure(currentUser, 'treasure_found');
+            } else {
+                socket.emit('player_won', {
+                    roomId: currentRoomId,
+                    winner: currentUser
+                });
+            }
         } else {
             boxEl.classList.add('revealed');
             let randomDecoy = decoyPool[Math.floor(Math.random() * decoyPool.length)];
             boxEl.innerText = randomDecoy;
             boxEl.disabled = true;
-            messageEl.innerText = "Wrong box! Turn passing to opponent...";
+            messageEl.innerText = isPracticeMode ? "Wrong box! 🤖 Bot Rival's turn..." : "Wrong box! Turn passing to opponent...";
 
-            socket.emit('play_turn', {
-                roomId: currentRoomId,
-                index: index,
-                decoyEmoji: randomDecoy
-            });
+            if (!isPracticeMode) {
+                socket.emit('play_turn', {
+                    roomId: currentRoomId,
+                    index: index,
+                    decoyEmoji: randomDecoy
+                });
+            }
 
             isMyTurn = false;
             currentTurnPlayer = roomPlayers.find(p => p !== currentUser);
@@ -3478,6 +3971,10 @@
                     b.disabled = true;
                 }
             });
+
+            if (isPracticeMode) {
+                schedulePracticeTreasureBotTurn();
+            }
         }
     }
 
@@ -3500,6 +3997,24 @@
     function handleChatKeyPress(event) {
         if (event.key === 'Enter') {
             sendChatMessage();
+        }
+    }
+
+    function sendWhotChatMessage() {
+        const inputField = document.getElementById('whot-chat-input-field');
+        const message = inputField.value.trim();
+        if (!message || !currentUser) return;
+        socket.emit('send_chat_message', {
+            username: currentUser,
+            message: message,
+            room: 'whot'
+        });
+        inputField.value = '';
+    }
+
+    function handleWhotChatKeyPress(event) {
+        if (event.key === 'Enter') {
+            sendWhotChatMessage();
         }
     }
 
@@ -3539,7 +4054,7 @@
     }
 
     // ==========================================
-    // NAIJA WHOT CLIENT LOGIC (2P & 3P, EMERALD FELT, LAUGH POPUP & FACE CARDS)
+    // NAIJA WHOT CLIENT LOGIC (2P & 3P + FREE PRACTICE VS AI BOT)
     // ==========================================
     let pendingWhot20CardIndex = null;
     let whotTurnInterval = null;
@@ -3617,10 +4132,303 @@
         });
     }
 
+    function generateLocalWhotDeck() {
+        const deck = [];
+        const shapes = {
+            circle: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 14],
+            triangle: [1, 2, 3, 4, 5, 7, 8, 10, 11, 12, 13, 14],
+            cross: [1, 2, 3, 5, 7, 10, 11, 13, 14],
+            square: [1, 2, 3, 5, 7, 10, 11, 13, 14],
+            star: [1, 2, 3, 4, 5, 7, 8]
+        };
+        for (const [shape, numbers] of Object.entries(shapes)) {
+            for (const num of numbers) deck.push({ shape, number: num });
+        }
+        for (let i = 0; i < 5; i++) deck.push({ shape: 'whot', number: 20 });
+        for (let i = deck.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [deck[i], deck[j]] = [deck[j], deck[i]];
+        }
+        return deck;
+    }
+
+    function drawFromLocalWhotDeck(room, count) {
+        const drawn = [];
+        for (let i = 0; i < count; i++) {
+            if (room.deck.length === 0 && room.discardPile.length > 1) {
+                const currentTop = room.discardPile.pop();
+                room.deck = room.discardPile.splice(0);
+                room.discardPile = [currentTop];
+                for (let j = room.deck.length - 1; j > 0; j--) {
+                    const k = Math.floor(Math.random() * (j + 1));
+                    [room.deck[j], room.deck[k]] = [room.deck[k], room.deck[j]];
+                }
+            }
+            if (room.deck.length > 0) drawn.push(room.deck.pop());
+        }
+        return drawn;
+    }
+
+    function getNextLocalWhotPlayer(room, currentName, skipCount = 0) {
+        const idx = room.players.indexOf(currentName);
+        if (idx === -1) return room.players[0];
+        return room.players[(idx + 1 + skipCount) % room.players.length];
+    }
+
+    function startPracticeWhot() {
+        const username = localStorage.getItem('emoji_current_user_secure') || currentUser;
+        if (!username) return alert("Please log in first!");
+        currentUser = username;
+
+        clearInterval(whotTurnInterval);
+        clearTimeout(practiceBotTimeout);
+        isPracticeMode = true;
+        selectedStake = 0;
+        activeGameMode = 'whot';
+        activeChallengeCode = null;
+        lastWhotAction = '';
+
+        const pc = selectedWhotPlayerCount;
+        const players = pc === 3
+            ? [username, '🤖 Bot Chidi', '🤖 Bot Ada']
+            : [username, '🤖 Bot Chidi'];
+
+        const deck = generateLocalWhotDeck();
+        const hands = {};
+        players.forEach(p => { hands[p] = deck.splice(0, 5); });
+
+        let firstIdx = deck.findIndex(c => c.shape !== 'whot' && ![1, 2, 8, 14].includes(c.number));
+        if (firstIdx === -1) firstIdx = 0;
+        const topCard = deck.splice(firstIdx, 1)[0];
+
+        practiceWhotState = {
+            roomId: 'practice_whot',
+            playerCount: pc,
+            players,
+            stake: 0,
+            deck,
+            discardPile: [topCard],
+            hands,
+            topCard,
+            calledShape: null,
+            turn: username,
+            pendingPick: 0,
+            lastAction: `🤖 Free Practice (${pc}P) started! Top card is ${topCard.shape.toUpperCase()} ${topCard.number}`
+        };
+
+        switchScreen('whot-game-screen');
+        document.getElementById('whot-whatsapp-invite-box').style.display = 'none';
+        syncPracticeWhotUI();
+    }
+
+    function syncPracticeWhotUI() {
+        if (!practiceWhotState) return;
+        const r = practiceWhotState;
+        const opponents = r.players
+            .filter(p => p !== currentUser)
+            .map(oppName => ({ username: oppName, cardCount: r.hands[oppName].length }));
+
+        renderWhotState({
+            roomId: r.roomId,
+            stake: 0,
+            playerCount: r.playerCount,
+            players: r.players,
+            myHand: r.hands[currentUser],
+            opponents,
+            opponentName: opponents[0] ? opponents[0].username : 'Bot',
+            opponentCardCount: opponents[0] ? opponents[0].cardCount : 0,
+            topCard: r.topCard,
+            calledShape: r.calledShape,
+            marketCount: r.deck.length,
+            turn: r.turn,
+            pendingPick: r.pendingPick,
+            lastAction: r.lastAction,
+            isPractice: true
+        });
+
+        if (gameActive && r.turn !== currentUser) {
+            clearTimeout(practiceBotTimeout);
+            practiceBotTimeout = setTimeout(runPracticeWhotBotTurn, 1300);
+        }
+    }
+
+    function applyPracticeWhotPlay(actorName, cardIndex, chosenShape) {
+        const room = practiceWhotState;
+        if (!room || !gameActive || room.turn !== actorName) return;
+
+        const hand = room.hands[actorName];
+        if (!hand || cardIndex < 0 || cardIndex >= hand.length) return;
+        const card = hand[cardIndex];
+        const nextOpponent = getNextLocalWhotPlayer(room, actorName, 0);
+
+        if (room.pendingPick > 0) {
+            if (actorName === currentUser) {
+                document.getElementById('whot-action-log').innerText = `❌ You must draw ${room.pendingPick} cards from the market!`;
+            }
+            return;
+        }
+
+        let isValid = false;
+        if (card.shape === 'whot') isValid = true;
+        else if (room.calledShape) isValid = (card.shape === room.calledShape);
+        else isValid = (card.shape === room.topCard.shape || card.number === room.topCard.number);
+
+        if (!isValid) {
+            if (actorName === currentUser) {
+                document.getElementById('whot-action-log').innerText = '❌ Card does not match shape or number!';
+            }
+            return;
+        }
+
+        hand.splice(cardIndex, 1);
+        room.topCard = card;
+        room.discardPile.push(card);
+        room.calledShape = null;
+
+        if (hand.length === 0) {
+            endPracticeWhot(actorName);
+            return;
+        }
+
+        if (card.shape === 'whot') {
+            const validShapes = ['circle', 'triangle', 'cross', 'square', 'star'];
+            const shapeToCall = validShapes.includes(chosenShape) ? chosenShape : 'circle';
+            room.calledShape = shapeToCall;
+            room.turn = nextOpponent;
+            room.lastAction = `${actorName} played WHOT 20 and called ${shapeToCall.toUpperCase()}!`;
+        } else if (card.number === 1) {
+            room.turn = actorName;
+            room.lastAction = `${actorName} played HOLD ON (1)! ${actorName} plays again!`;
+        } else if (card.number === 8) {
+            if (room.players.length >= 3) {
+                const afterSkip = getNextLocalWhotPlayer(room, actorName, 1);
+                room.turn = afterSkip;
+                room.lastAction = `${actorName} played SUSPENSION (8)! ${nextOpponent} is skipped → ${afterSkip}'s turn!`;
+            } else {
+                room.turn = actorName;
+                room.lastAction = `${actorName} played SUSPENSION (8)! ${nextOpponent} is skipped!`;
+            }
+        } else if (card.number === 2) {
+            room.pendingPick = 2;
+            room.turn = nextOpponent;
+            room.lastAction = `${actorName} played PICK TWO (2)! ${nextOpponent} must draw 2 cards!`;
+        } else if (card.number === 14) {
+            if (room.players.length >= 3) {
+                room.players.filter(p => p !== actorName).forEach(opp => {
+                    const drawn = drawFromLocalWhotDeck(room, 1);
+                    if (drawn.length > 0) room.hands[opp].push(...drawn);
+                });
+                room.pendingPick = 0;
+                room.turn = actorName;
+                room.lastAction = `${actorName} played GENERAL MARKET (14)! All rivals drew 1 card; ${actorName} plays again!`;
+            } else {
+                room.pendingPick = 1;
+                room.turn = nextOpponent;
+                room.lastAction = `${actorName} played GENERAL MARKET (14)! ${nextOpponent} must draw 1 card!`;
+            }
+        } else {
+            room.turn = nextOpponent;
+            room.lastAction = `${actorName} played ${card.shape.toUpperCase()} ${card.number}.`;
+        }
+
+        syncPracticeWhotUI();
+    }
+
+    function applyPracticeWhotDraw(actorName, isTimeout = false) {
+        const room = practiceWhotState;
+        if (!room || !gameActive || room.turn !== actorName) return;
+
+        const nextOpponent = getNextLocalWhotPlayer(room, actorName, 0);
+        const drawCount = room.pendingPick > 0 ? room.pendingPick : 1;
+        const drawn = drawFromLocalWhotDeck(room, drawCount);
+        if (drawn.length > 0) room.hands[actorName].push(...drawn);
+
+        room.pendingPick = 0;
+        room.turn = nextOpponent;
+        room.lastAction = isTimeout
+            ? `⏱️ ${actorName} timed out! Auto-drew ${drawCount} card${drawCount > 1 ? 's' : ''}. Turn passed to ${nextOpponent}.`
+            : `${actorName} drew ${drawCount} card${drawCount > 1 ? 's' : ''} from the market.`;
+
+        syncPracticeWhotUI();
+    }
+
+    function runPracticeWhotBotTurn() {
+        const room = practiceWhotState;
+        if (!room || !gameActive || !isPracticeMode) return;
+        const botName = room.turn;
+        if (botName === currentUser) return;
+
+        if (room.pendingPick > 0) {
+            applyPracticeWhotDraw(botName, false);
+            return;
+        }
+
+        const hand = room.hands[botName] || [];
+        let chosenIdx = -1;
+
+        for (let i = 0; i < hand.length; i++) {
+            const c = hand[i];
+            if (c.shape === 'whot') continue;
+            const matches = room.calledShape
+                ? c.shape === room.calledShape
+                : (c.shape === room.topCard.shape || c.number === room.topCard.number);
+            if (matches) {
+                chosenIdx = i;
+                break;
+            }
+        }
+
+        if (chosenIdx === -1) {
+            chosenIdx = hand.findIndex(c => c.shape === 'whot');
+        }
+
+        if (chosenIdx !== -1) {
+            const card = hand[chosenIdx];
+            let bestShape = 'circle';
+            if (card.shape === 'whot') {
+                const counts = {};
+                hand.forEach((c, idx) => {
+                    if (idx !== chosenIdx && c.shape !== 'whot') {
+                        counts[c.shape] = (counts[c.shape] || 0) + 1;
+                    }
+                });
+                const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+                if (sorted.length > 0) bestShape = sorted[0][0];
+            }
+            applyPracticeWhotPlay(botName, chosenIdx, bestShape);
+        } else {
+            applyPracticeWhotDraw(botName, false);
+        }
+    }
+
+    function endPracticeWhot(winnerName) {
+        gameActive = false;
+        clearInterval(whotTurnInterval);
+        clearTimeout(practiceBotTimeout);
+        const turnBanner = document.getElementById('whot-turn-banner');
+        if (winnerName === currentUser) {
+            turnBanner.innerHTML = `<strong style="color:#00ff66;">🎉 PRACTICE VICTORY! YOU BEAT THE BOT!</strong>`;
+            document.getElementById('whot-action-log').innerText = 'Free Practice complete. Ready for real stakes!';
+            showWinModal({
+                gameLabel: 'NAIJA WHOT FREE PRACTICE',
+                title: 'CHECK UP! YOU WON!',
+                amountText: '₦0 (PRACTICE)',
+                subtitle: 'You cleared your hand first! Tap Exit to play again or join a real-money table.',
+                emoji: '🃏🏆'
+            });
+        } else {
+            turnBanner.innerHTML = `<strong style="color:#ff003c;">🤖 ${escapeHtml(winnerName)} WON PRACTICE!</strong>`;
+            document.getElementById('whot-action-log').innerText = 'Tap Exit to try another free practice round.';
+        }
+    }
+
     function joinWhotQueue(stakeAmount, roomTitle) {
         const username = localStorage.getItem('emoji_current_user_secure');
         if (!username) return alert("Please log in first!");
         currentUser = username;
+        isPracticeMode = false;
+        practiceWhotState = null;
+        clearTimeout(practiceBotTimeout);
 
         let userObj = getCurrentUserObj();
         if (userObj.balance < stakeAmount) {
@@ -3660,7 +4468,7 @@
     }
 
     socket.on('whot_queue_status', (data) => {
-        if (!data || gameActive) return;
+        if (!data || gameActive || isPracticeMode) return;
         const pc = Number(data.playerCount) === 3 ? 3 : 2;
         const joined = Number(data.joinedCount) || 1;
         const totalPot = Number(data.stake || selectedStake || 0) * pc;
@@ -3686,7 +4494,7 @@
         }
     });
 
-    socket.on('whot_state_update', (state) => {
+    function renderWhotState(state) {
         currentRoomId = state.roomId;
         gameActive = true;
         isMyTurn = (state.turn === currentUser);
@@ -3695,7 +4503,9 @@
         const totalPot = Number(state.stake || selectedStake || 0) * (state.playerCount || activeCount);
         const modeBadge = document.getElementById('whot-mode-badge');
         if (modeBadge) {
-            modeBadge.innerText = `${activeCount}P Active (₦${totalPot.toLocaleString()} Pot)`;
+            modeBadge.innerText = state.isPractice
+                ? `🤖 ${activeCount}P Free Practice`
+                : `${activeCount}P Active (₦${totalPot.toLocaleString()} Pot)`;
         }
 
         const opponentsList = Array.isArray(state.opponents)
@@ -3771,6 +4581,11 @@
             cardBtn.onclick = () => playWhotCard(idx, card);
             handContainer.appendChild(cardBtn);
         });
+    }
+
+    socket.on('whot_state_update', (state) => {
+        if (isPracticeMode) return;
+        renderWhotState(state);
     });
 
     function startWhotTimer() {
@@ -3788,7 +4603,11 @@
                 whotSecondsLeft--;
                 if (whotSecondsLeft <= 0) {
                     clearInterval(whotTurnInterval);
-                    socket.emit('whot_turn_timeout', { roomId: currentRoomId, username: currentUser });
+                    if (isPracticeMode) {
+                        applyPracticeWhotDraw(currentUser, true);
+                    } else {
+                        socket.emit('whot_turn_timeout', { roomId: currentRoomId, username: currentUser });
+                    }
                 } else {
                     turnBanner.innerHTML = `⚠️ <strong style="color:#facc15;">YOUR TURN! (${whotSecondsLeft}s left)</strong>`;
                 }
@@ -3804,39 +4623,54 @@
             document.getElementById('whot-shape-picker').style.display = 'block';
             return;
         }
-        socket.emit('whot_play_card', {
-            roomId: currentRoomId,
-            username: currentUser,
-            cardIndex
-        });
+        if (isPracticeMode) {
+            applyPracticeWhotPlay(currentUser, cardIndex);
+        } else {
+            socket.emit('whot_play_card', {
+                roomId: currentRoomId,
+                username: currentUser,
+                cardIndex
+            });
+        }
     }
 
     function confirmWhot20Shape(chosenShape) {
         document.getElementById('whot-shape-picker').style.display = 'none';
         if (pendingWhot20CardIndex === null) return;
-        socket.emit('whot_play_card', {
-            roomId: currentRoomId,
-            username: currentUser,
-            cardIndex: pendingWhot20CardIndex,
-            chosenShape
-        });
+        const idx = pendingWhot20CardIndex;
         pendingWhot20CardIndex = null;
+        if (isPracticeMode) {
+            applyPracticeWhotPlay(currentUser, idx, chosenShape);
+        } else {
+            socket.emit('whot_play_card', {
+                roomId: currentRoomId,
+                username: currentUser,
+                cardIndex: idx,
+                chosenShape
+            });
+        }
     }
 
     function drawWhotCard() {
         if (!gameActive || !isMyTurn) return;
         clearInterval(whotTurnInterval);
-        socket.emit('whot_draw_card', {
-            roomId: currentRoomId,
-            username: currentUser
-        });
+        if (isPracticeMode) {
+            applyPracticeWhotDraw(currentUser, false);
+        } else {
+            socket.emit('whot_draw_card', {
+                roomId: currentRoomId,
+                username: currentUser
+            });
+        }
     }
 
     socket.on('whot_invalid_move', (data) => {
+        if (isPracticeMode) return;
         document.getElementById('whot-action-log').innerText = `❌ ${data.message}`;
     });
 
     socket.on('whot_game_over', (data) => {
+        if (isPracticeMode) return;
         gameActive = false;
         selectedStake = 0;
         activeChallengeCode = null;
@@ -3868,16 +4702,20 @@
     });
 
     function leaveWhotGame() {
-        if (gameActive) {
+        if (gameActive && !isPracticeMode) {
             alert("⚠️ You cannot leave an active Whot match in progress!");
             return;
         }
         clearInterval(whotTurnInterval);
-        if (selectedStake > 0) {
+        clearTimeout(practiceBotTimeout);
+        gameActive = false;
+        if (!isPracticeMode && selectedStake > 0) {
             socket.emit('leave_queue', { username: currentUser, gameType: 'whot' });
             selectedStake = 0;
             activeChallengeCode = null;
         }
+        isPracticeMode = false;
+        practiceWhotState = null;
         activeGameMode = null;
         switchScreen('whot-lobby-screen');
         renderWhotLobbyStatsAndPayouts();
