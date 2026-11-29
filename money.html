@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Emoji Treasure Hunt & Skill Arcade</title>
+    <title>Emoji Treasure Hunt &amp; Skill Arcade</title>
     
     <!-- ESPORTS TYPOGRAPHY -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -750,15 +750,15 @@
         <div class="group-card" onclick="selectGame('treasure')" style="cursor: pointer;">
             <div class="group-info">
                 <h3>💎 Emoji Treasure Hunt</h3>
-                <p>Free Mode &amp; 2 Players — find the hidden emoji first!</p>
+                <p>Free Mode, 2 Players &amp; 3 Players — find the hidden emoji first!</p>
             </div>
             <button class="group-btn">Play</button>
         </div>
 
         <div class="group-card" onclick="selectGame('emoji-question')" style="cursor: pointer;">
             <div class="group-info">
-                <h3>🧠 Emoji Question 1v1</h3>
-                <p>Free Mode &amp; 2 Players — pick 4 emojis &amp; outsmart your rival!</p>
+                <h3>🧠 Emoji Question</h3>
+                <p>Free Mode, 2 Players &amp; 3 Players — pick 4 emojis &amp; outsmart rivals!</p>
             </div>
             <button class="group-btn">Play</button>
         </div>
@@ -788,9 +788,10 @@
         </div>
     </div>
 
-    <!-- EMOJI TREASURE HUNT LOBBY SCREEN -->
+    <!-- EMOJI TREASURE HUNT LOBBY SCREEN (FREE MODE | 2 PLAYERS | 3 PLAYERS) -->
     <div id="lobby-screen" class="screen-section">
         <h1><span class="app-logo">💎</span> Emoji Treasure Hunt</h1>
+        <div class="subtitle" id="treasure-mode-subtitle">2-Player Hunt Duel • 2x Pot</div>
         
         <div class="user-panel">
             <span>👤 <strong id="lobby-display-user-2"></strong></span>
@@ -799,19 +800,27 @@
 
         <div style="margin-bottom: 14px; text-align: left;">
             <p style="font-size: 0.8rem; color: var(--neon-gold); margin: 0 0 8px 0; text-transform: uppercase; font-family:'Orbitron',sans-serif;">Select Mode:</p>
-            <div class="wallet-actions" style="margin-bottom: 0;">
+            <div class="wallet-actions" style="margin-bottom: 0; gap: 6px;">
                 <button type="button" class="wallet-tab free-tab" id="treasure-mode-free-btn" onclick="setTreasureLobbyMode('free')">🤖 Free Mode</button>
-                <button type="button" class="wallet-tab active" id="treasure-mode-paid-btn" onclick="setTreasureLobbyMode('paid')">👤 2 Players</button>
+                <button type="button" class="wallet-tab active" id="treasure-count-2-btn" onclick="setTreasureLobbyMode(2)">👤 2 Players</button>
+                <button type="button" class="wallet-tab" id="treasure-count-3-btn" onclick="setTreasureLobbyMode(3)">👥 3 Players</button>
             </div>
         </div>
 
         <div id="treasure-free-panel" style="display: none;">
             <div class="group-card practice-card">
                 <div class="group-info">
-                    <h3>🤖 Solo vs Bot Rival</h3>
-                    <p>Stake: ₦0 (Free) | Play Free against AI Bot instantly!</p>
+                    <h3>🤖 2-Player Free Mode</h3>
+                    <p>Stake: ₦0 | Play Free vs Bot Rival</p>
                 </div>
-                <button class="group-btn practice-btn" onclick="startPracticeTreasure()">Play Free</button>
+                <button class="group-btn practice-btn" onclick="startPracticeTreasure(2)">Play Free</button>
+            </div>
+            <div class="group-card practice-card">
+                <div class="group-info">
+                    <h3>🤖 3-Player Free Mode</h3>
+                    <p>Stake: ₦0 | Play Free vs 2 AI Bots</p>
+                </div>
+                <button class="group-btn practice-btn" onclick="startPracticeTreasure(3)">Play Free</button>
             </div>
         </div>
 
@@ -821,8 +830,8 @@
             <div class="group-card">
                 <div class="group-info">
                     <h3>🎮 Micro Lounge</h3>
-                    <p>Stake: ₦100 | 2 Players | Payout: ₦200</p>
-                    <p id="lounge-stat-100" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active Hunters | ⏳ 0 Waiting</p>
+                    <p id="treasure-desc-100">Stake: ₦100 | 2 Players | Payout: ₦200</p>
+                    <p id="lounge-stat-100" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active Hunters | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn" onclick="joinGameQueue(100, 'Micro Lounge')">Play</button>
             </div>
@@ -830,8 +839,8 @@
             <div class="group-card">
                 <div class="group-info">
                     <h3>🥉 Bronze Lounge</h3>
-                    <p>Stake: ₦500 | 2 Players | Payout: ₦1,000</p>
-                    <p id="lounge-stat-500" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active Hunters | ⏳ 0 Waiting</p>
+                    <p id="treasure-desc-500">Stake: ₦500 | 2 Players | Payout: ₦1,000</p>
+                    <p id="lounge-stat-500" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active Hunters | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn" onclick="joinGameQueue(500, 'Bronze Lounge')">Play</button>
             </div>
@@ -839,8 +848,8 @@
             <div class="group-card">
                 <div class="group-info">
                     <h3>🥈 Silver Arena</h3>
-                    <p>Stake: ₦1,000 | 2 Players | Payout: ₦2,000</p>
-                    <p id="lounge-stat-1000" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active Hunters | ⏳ 0 Waiting</p>
+                    <p id="treasure-desc-1000">Stake: ₦1,000 | 2 Players | Payout: ₦2,000</p>
+                    <p id="lounge-stat-1000" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active Hunters | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn" onclick="joinGameQueue(1000, 'Silver Arena')">Play</button>
             </div>
@@ -848,8 +857,8 @@
             <div class="group-card vip-card">
                 <div class="group-info">
                     <h3>🥇 Gold VIP Chamber</h3>
-                    <p>Stake: ₦5,000 | 2 Players | Payout: ₦10,000</p>
-                    <p id="lounge-stat-5000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active Hunters | ⏳ 0 Waiting</p>
+                    <p id="treasure-desc-5000">Stake: ₦5,000 | 2 Players | Payout: ₦10,000</p>
+                    <p id="lounge-stat-5000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active Hunters | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn vip-btn" onclick="joinGameQueue(5000, 'Gold VIP Chamber')">Play</button>
             </div>
@@ -857,8 +866,8 @@
             <div class="group-card vip-card">
                 <div class="group-info">
                     <h3>💎 Diamond VIP Arena</h3>
-                    <p>Stake: ₦10,000 | 2 Players | Payout: ₦20,000</p>
-                    <p id="lounge-stat-10000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active Hunters | ⏳ 0 Waiting</p>
+                    <p id="treasure-desc-10000">Stake: ₦10,000 | 2 Players | Payout: ₦20,000</p>
+                    <p id="lounge-stat-10000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active Hunters | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn vip-btn" onclick="joinGameQueue(10000, 'Diamond VIP Arena')">Play</button>
             </div>
@@ -866,8 +875,8 @@
             <div class="group-card vip-card">
                 <div class="group-info">
                     <h3>👑 Executive VIP Lounge</h3>
-                    <p>Stake: ₦25,000 | 2 Players | Payout: ₦50,000</p>
-                    <p id="lounge-stat-25000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active Hunters | ⏳ 0 Waiting</p>
+                    <p id="treasure-desc-25000">Stake: ₦25,000 | 2 Players | Payout: ₦50,000</p>
+                    <p id="lounge-stat-25000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active Hunters | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn vip-btn" onclick="joinGameQueue(25000, 'Executive VIP Lounge')">Play</button>
             </div>
@@ -885,10 +894,10 @@
         </div>
     </div>
 
-    <!-- EMOJI QUESTION 1v1 LOBBY SCREEN -->
+    <!-- EMOJI QUESTION LOBBY SCREEN (FREE MODE | 2 PLAYERS | 3 PLAYERS) -->
     <div id="eq-lobby-screen" class="screen-section">
-        <h1><span class="app-logo">🧠</span> Emoji Question 1v1</h1>
-        <div class="subtitle">3 Rounds (6 Turns) • 4-Emoji Pick &amp; Guess</div>
+        <h1><span class="app-logo">🧠</span> Emoji Question</h1>
+        <div class="subtitle" id="eq-mode-subtitle">3 Rounds • 4-Emoji Pick &amp; Guess • 2x Pot</div>
 
         <div class="user-panel">
             <span>👤 <strong id="eq-lobby-user"></strong></span>
@@ -901,19 +910,27 @@
 
         <div style="margin-bottom: 14px; text-align: left;">
             <p style="font-size: 0.8rem; color: var(--neon-gold); margin: 0 0 8px 0; text-transform: uppercase; font-family:'Orbitron',sans-serif;">Select Mode:</p>
-            <div class="wallet-actions" style="margin-bottom: 0;">
+            <div class="wallet-actions" style="margin-bottom: 0; gap: 6px;">
                 <button type="button" class="wallet-tab free-tab" id="eq-mode-free-btn" onclick="setEqLobbyMode('free')">🤖 Free Mode</button>
-                <button type="button" class="wallet-tab active" id="eq-mode-paid-btn" onclick="setEqLobbyMode('paid')">👤 2 Players</button>
+                <button type="button" class="wallet-tab active" id="eq-count-2-btn" onclick="setEqLobbyMode(2)">👤 2 Players</button>
+                <button type="button" class="wallet-tab" id="eq-count-3-btn" onclick="setEqLobbyMode(3)">👥 3 Players</button>
             </div>
         </div>
 
         <div id="eq-free-panel" style="display: none;">
             <div class="group-card practice-card">
                 <div class="group-info">
-                    <h3>🤖 Solo vs Bot Riddle</h3>
-                    <p>Stake: ₦0 (Free) | 3 Rounds vs AI Bot</p>
+                    <h3>🤖 2-Player Free Mode</h3>
+                    <p>Stake: ₦0 | 3 Rounds vs Bot Riddle</p>
                 </div>
-                <button class="group-btn practice-btn" onclick="startPracticeEq()">Play Free</button>
+                <button class="group-btn practice-btn" onclick="startPracticeEq(2)">Play Free</button>
+            </div>
+            <div class="group-card practice-card">
+                <div class="group-info">
+                    <h3>🤖 3-Player Free Mode</h3>
+                    <p>Stake: ₦0 | 3 Rounds vs 2 AI Bots</p>
+                </div>
+                <button class="group-btn practice-btn" onclick="startPracticeEq(3)">Play Free</button>
             </div>
         </div>
 
@@ -923,8 +940,8 @@
             <div class="group-card">
                 <div class="group-info">
                     <h3>🎮 Riddle Micro</h3>
-                    <p>Stake: ₦100 | 1v1 | Payout: ₦200</p>
-                    <p id="eq-stat-100" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0 Waiting</p>
+                    <p id="eq-desc-100">Stake: ₦100 | 2 Players | Payout: ₦200</p>
+                    <p id="eq-stat-100" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn" onclick="joinEqQueue(100, 'Riddle Micro')">Play</button>
             </div>
@@ -932,8 +949,8 @@
             <div class="group-card">
                 <div class="group-info">
                     <h3>🥉 Riddle Bronze</h3>
-                    <p>Stake: ₦500 | 1v1 | Payout: ₦1,000</p>
-                    <p id="eq-stat-500" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0 Waiting</p>
+                    <p id="eq-desc-500">Stake: ₦500 | 2 Players | Payout: ₦1,000</p>
+                    <p id="eq-stat-500" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn" onclick="joinEqQueue(500, 'Riddle Bronze')">Play</button>
             </div>
@@ -941,8 +958,8 @@
             <div class="group-card">
                 <div class="group-info">
                     <h3>🥈 Riddle Silver</h3>
-                    <p>Stake: ₦1,000 | 1v1 | Payout: ₦2,000</p>
-                    <p id="eq-stat-1000" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0 Waiting</p>
+                    <p id="eq-desc-1000">Stake: ₦1,000 | 2 Players | Payout: ₦2,000</p>
+                    <p id="eq-stat-1000" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn" onclick="joinEqQueue(1000, 'Riddle Silver')">Play</button>
             </div>
@@ -950,8 +967,8 @@
             <div class="group-card vip-card">
                 <div class="group-info">
                     <h3>🥇 Riddle Gold VIP</h3>
-                    <p>Stake: ₦5,000 | 1v1 | Payout: ₦10,000</p>
-                    <p id="eq-stat-5000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0 Waiting</p>
+                    <p id="eq-desc-5000">Stake: ₦5,000 | 2 Players | Payout: ₦10,000</p>
+                    <p id="eq-stat-5000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn vip-btn" onclick="joinEqQueue(5000, 'Riddle Gold VIP')">Play</button>
             </div>
@@ -959,8 +976,8 @@
             <div class="group-card vip-card">
                 <div class="group-info">
                     <h3>💎 Riddle Diamond VIP</h3>
-                    <p>Stake: ₦10,000 | 1v1 | Payout: ₦20,000</p>
-                    <p id="eq-stat-10000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0 Waiting</p>
+                    <p id="eq-desc-10000">Stake: ₦10,000 | 2 Players | Payout: ₦20,000</p>
+                    <p id="eq-stat-10000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn vip-btn" onclick="joinEqQueue(10000, 'Riddle Diamond VIP')">Play</button>
             </div>
@@ -968,8 +985,8 @@
             <div class="group-card vip-card">
                 <div class="group-info">
                     <h3>👑 Riddle Executive</h3>
-                    <p>Stake: ₦25,000 | 1v1 | Payout: ₦50,000</p>
-                    <p id="eq-stat-25000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0 Waiting</p>
+                    <p id="eq-desc-25000">Stake: ₦25,000 | 2 Players | Payout: ₦50,000</p>
+                    <p id="eq-stat-25000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn vip-btn" onclick="joinEqQueue(25000, 'Riddle Executive')">Play</button>
             </div>
@@ -987,11 +1004,11 @@
         </div>
     </div>
 
-    <!-- EMOJI QUESTION ACTIVE 1v1 ARENA SCREEN -->
+    <!-- EMOJI QUESTION ACTIVE ARENA SCREEN (EMERALD GREEN FELT + 4-EMOJI PICK & GUESS) -->
     <div id="eq-game-screen" class="screen-section">
-        <h1 id="eq-active-title">Emoji Question 1v1</h1>
+        <h1 id="eq-active-title">Emoji Question</h1>
         <div class="user-panel">
-            <span>⚔️ Rival: <strong id="eq-opponent-name">Searching...</strong></span>
+            <span>⚔️ Rivals: <strong id="eq-opponent-name">Searching...</strong></span>
             <button class="logout-btn" onclick="leaveEqGame()">Exit Match</button>
         </div>
 
@@ -1006,16 +1023,16 @@
             <div>Turn Time: <span class="timer" id="eq-timer">20s</span></div>
         </div>
 
-        <div style="display: flex; justify-content: space-around; background: rgba(0,0,0,0.45); padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; font-family:'Orbitron',sans-serif; font-size: 0.85rem; border: 1px solid rgba(250, 204, 21, 0.35);">
+        <div id="eq-scores-row" style="display: flex; justify-content: space-around; gap: 6px; flex-wrap: wrap; background: rgba(0,0,0,0.45); padding: 8px 12px; border-radius: 8px; margin-bottom: 12px; font-family:'Orbitron',sans-serif; font-size: 0.82rem; border: 1px solid rgba(250, 204, 21, 0.35);">
             <div><span id="eq-p1-label">P1</span>: <strong id="eq-score-1" style="color: var(--neon-blue);">0</strong></div>
-            <div>VS</div>
             <div><span id="eq-p2-label">P2</span>: <strong id="eq-score-2" style="color: var(--neon-gold);">0</strong></div>
+            <div id="eq-p3-score-wrap" style="display: none;"><span id="eq-p3-label">P3</span>: <strong id="eq-score-3" style="color: var(--neon-green);">0</strong></div>
         </div>
 
-        <div class="turn-indicator-box" id="eq-turn-banner">⏳ Waiting for opponent...</div>
+        <div class="turn-indicator-box" id="eq-turn-banner">⏳ Waiting for players...</div>
 
         <div id="eq-whatsapp-invite-box" style="display: none; margin-bottom: 15px; padding: 12px; background: rgba(37, 211, 102, 0.1); border: 1px solid #25D366; border-radius: 8px;">
-            <p style="margin: 0 0 8px 0; font-size: 0.85rem; color: #25D366; font-family:'Orbitron',sans-serif;">📱 Want to challenge a friend privately?</p>
+            <p style="margin: 0 0 8px 0; font-size: 0.85rem; color: #25D366; font-family:'Orbitron',sans-serif;">📱 Want to challenge friends privately?</p>
             <button class="btn" style="background: linear-gradient(45deg, #128C7E, #25D366); color: #fff; margin-top: 0; padding: 10px; font-size: 0.85rem;" onclick="shareEqWhatsAppInvite()">
                 📲 Create &amp; Share WhatsApp Link
             </button>
@@ -1023,7 +1040,7 @@
 
         <div id="eq-setter-view" style="display: none; background: rgba(15, 23, 42, 0.88); padding: 14px; border-radius: 12px; border: 1px solid var(--glass-border); margin-bottom: 12px; text-align: left;">
             <div style="font-size: 0.95rem; font-weight: 700; color: var(--neon-blue); margin-bottom: 4px;">Pick 4 Emojis &amp; Tap One as SECRET Target</div>
-            <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px;">Gold glow = secret right emoji. If rival misses or times out, you get +1!</div>
+            <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 10px;">Gold glow = secret right emoji. If guessers miss or time out, you get +1!</div>
 
             <div class="eq-slots-grid" id="eq-selected-slots"></div>
 
@@ -1050,7 +1067,7 @@
 
         <div id="eq-waiting-view" style="display: none; background: rgba(15, 23, 42, 0.88); padding: 24px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.08); margin-bottom: 12px;">
             <div style="font-size: 2.2rem; margin-bottom: 8px;">🤔</div>
-            <div id="eq-waiting-text" style="font-size: 0.95rem; color: #cbd5e1;">Waiting for opponent...</div>
+            <div id="eq-waiting-text" style="font-size: 0.95rem; color: #cbd5e1;">Waiting for players...</div>
         </div>
 
         <div id="eq-guesser-view" style="display: none; background: rgba(15, 23, 42, 0.88); padding: 14px; border-radius: 12px; border: 1px solid var(--glass-border); margin-bottom: 12px;">
@@ -1111,7 +1128,7 @@
                 <div class="group-info">
                     <h3>🎮 Whot Micro Table</h3>
                     <p id="whot-desc-100">Stake: ₦100 | 2 Players | Payout: ₦200</p>
-                    <p id="whot-stat-100" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0 Waiting</p>
+                    <p id="whot-stat-100" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn" onclick="joinWhotQueue(100, 'Whot Micro Table')">Play</button>
             </div>
@@ -1120,7 +1137,7 @@
                 <div class="group-info">
                     <h3>🥉 Whot Rookie Room</h3>
                     <p id="whot-desc-500">Stake: ₦500 | 2 Players | Payout: ₦1,000</p>
-                    <p id="whot-stat-500" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0 Waiting</p>
+                    <p id="whot-stat-500" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn" onclick="joinWhotQueue(500, 'Whot Rookie Room')">Play</button>
             </div>
@@ -1129,7 +1146,7 @@
                 <div class="group-info">
                     <h3>🥈 Whot Pro Lounge</h3>
                     <p id="whot-desc-1000">Stake: ₦1,000 | 2 Players | Payout: ₦2,000</p>
-                    <p id="whot-stat-1000" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0 Waiting</p>
+                    <p id="whot-stat-1000" style="color: #00ff66; margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn" onclick="joinWhotQueue(1000, 'Whot Pro Lounge')">Play</button>
             </div>
@@ -1138,7 +1155,7 @@
                 <div class="group-info">
                     <h3>👑 Whot Master Chamber</h3>
                     <p id="whot-desc-5000">Stake: ₦5,000 | 2 Players | Payout: ₦10,000</p>
-                    <p id="whot-stat-5000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0 Waiting</p>
+                    <p id="whot-stat-5000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn vip-btn" onclick="joinWhotQueue(5000, 'Whot Master Chamber')">Play</button>
             </div>
@@ -1147,7 +1164,7 @@
                 <div class="group-info">
                     <h3>💎 Whot Diamond Arena</h3>
                     <p id="whot-desc-10000">Stake: ₦10,000 | 2 Players | Payout: ₦20,000</p>
-                    <p id="whot-stat-10000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0 Waiting</p>
+                    <p id="whot-stat-10000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn vip-btn" onclick="joinWhotQueue(10000, 'Whot Diamond Arena')">Play</button>
             </div>
@@ -1156,7 +1173,7 @@
                 <div class="group-info">
                     <h3>👑 Whot Executive Lounge</h3>
                     <p id="whot-desc-25000">Stake: ₦25,000 | 2 Players | Payout: ₦50,000</p>
-                    <p id="whot-stat-25000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0 Waiting</p>
+                    <p id="whot-stat-25000" style="color: var(--neon-gold); margin-top: 2px; font-size: 0.8rem;">🟢 0 Active | ⏳ 0/2 Waiting</p>
                 </div>
                 <button class="group-btn vip-btn" onclick="joinWhotQueue(25000, 'Whot Executive Lounge')">Play</button>
             </div>
@@ -1499,7 +1516,7 @@
         </div>
 
         <div id="whatsapp-invite-box" style="display: none; margin-bottom: 15px; padding: 12px; background: rgba(37, 211, 102, 0.1); border: 1px solid #25D366; border-radius: 8px;">
-            <p style="margin: 0 0 8px 0; font-size: 0.85rem; color: #25D366; font-family:'Orbitron',sans-serif;">📱 Want to play with a friend privately?</p>
+            <p style="margin: 0 0 8px 0; font-size: 0.85rem; color: #25D366; font-family:'Orbitron',sans-serif;">📱 Want to play with friends privately?</p>
             <button class="btn" style="background: linear-gradient(45deg, #128C7E, #25D366); color: #fff; margin-top: 0; padding: 10px; font-size: 0.85rem;" onclick="shareWhatsAppInvite()">
                 📲 Create &amp; Share WhatsApp Link
             </button>
@@ -1537,6 +1554,8 @@
     let practiceWhotState = null;
     let practiceEqState = null;
     let selectedWhotPlayerCount = 2;
+    let selectedTreasurePlayerCount = 2;
+    let selectedEqPlayerCount = 2;
     let latestLoungeStats = null;
     let treasureIndex = -1;
     let currentTreasureEmoji = '💎';
@@ -1681,6 +1700,54 @@
         });
     }
 
+    function renderTreasureLobbyStatsAndPayouts() {
+        const stakeTiers = [100, 500, 1000, 5000, 10000, 25000];
+        const pc = selectedTreasurePlayerCount;
+        const waitingMap = latestLoungeStats
+            ? (pc === 3 ? latestLoungeStats.treasure3WaitingCounts : latestLoungeStats.waitingCounts)
+            : {};
+        const activeMap = latestLoungeStats
+            ? (pc === 3 ? latestLoungeStats.treasure3ActiveCounts : latestLoungeStats.activeCounts)
+            : {};
+
+        stakeTiers.forEach(stake => {
+            const descEl = document.getElementById(`treasure-desc-${stake}`);
+            if (descEl) {
+                descEl.innerText = `Stake: ₦${stake.toLocaleString()} | ${pc} Players | Payout: ₦${(stake * pc).toLocaleString()}`;
+            }
+            const waiting = waitingMap && waitingMap[stake] ? waitingMap[stake] : 0;
+            const active = activeMap && activeMap[stake] ? activeMap[stake] : 0;
+            const statEl = document.getElementById(`lounge-stat-${stake}`);
+            if (statEl) {
+                statEl.innerHTML = `🟢 ${active} Active Hunters | ⏳ ${waiting}/${pc} Waiting`;
+            }
+        });
+    }
+
+    function renderEqLobbyStatsAndPayouts() {
+        const stakeTiers = [100, 500, 1000, 5000, 10000, 25000];
+        const pc = selectedEqPlayerCount;
+        const waitingMap = latestLoungeStats
+            ? (pc === 3 ? latestLoungeStats.eq3WaitingCounts : latestLoungeStats.eqWaitingCounts)
+            : {};
+        const activeMap = latestLoungeStats
+            ? (pc === 3 ? latestLoungeStats.eq3ActiveCounts : latestLoungeStats.eqActiveCounts)
+            : {};
+
+        stakeTiers.forEach(stake => {
+            const descEl = document.getElementById(`eq-desc-${stake}`);
+            if (descEl) {
+                descEl.innerText = `Stake: ₦${stake.toLocaleString()} | ${pc} Players | Payout: ₦${(stake * pc).toLocaleString()}`;
+            }
+            const waiting = waitingMap && waitingMap[stake] ? waitingMap[stake] : 0;
+            const active = activeMap && activeMap[stake] ? activeMap[stake] : 0;
+            const statEl = document.getElementById(`eq-stat-${stake}`);
+            if (statEl) {
+                statEl.innerHTML = `🟢 ${active} Active | ⏳ ${waiting}/${pc} Waiting`;
+            }
+        });
+    }
+
     function setWhotLobbyMode(mode) {
         const freeBtn = document.getElementById('whot-mode-free-btn');
         const btn2 = document.getElementById('whot-count-2-btn');
@@ -1714,44 +1781,51 @@
     function setTreasureLobbyMode(mode) {
         const isFree = mode === 'free';
         document.getElementById('treasure-mode-free-btn')?.classList.toggle('active', isFree);
-        document.getElementById('treasure-mode-paid-btn')?.classList.toggle('active', !isFree);
-        const freePanel = document.getElementById('treasure-free-panel');
-        const paidTiers = document.getElementById('treasure-paid-tiers');
-        if (freePanel) freePanel.style.display = isFree ? 'block' : 'none';
-        if (paidTiers) paidTiers.style.display = isFree ? 'none' : 'block';
+        document.getElementById('treasure-count-2-btn')?.classList.toggle('active', mode === 2);
+        document.getElementById('treasure-count-3-btn')?.classList.toggle('active', mode === 3);
+        document.getElementById('treasure-free-panel').style.display = isFree ? 'block' : 'none';
+        document.getElementById('treasure-paid-tiers').style.display = isFree ? 'none' : 'block';
+
+        const sub = document.getElementById('treasure-mode-subtitle');
+        if (isFree) {
+            if (sub) sub.innerText = 'Play Free vs AI Bots • ₦0 Stake';
+            return;
+        }
+        selectedTreasurePlayerCount = mode === 3 ? 3 : 2;
+        if (sub) {
+            sub.innerText = selectedTreasurePlayerCount === 3
+                ? '3-Player Hunt Arena • First To Find Takes 3x Pot'
+                : '2-Player Hunt Duel • 2x Pot';
+        }
+        renderTreasureLobbyStatsAndPayouts();
     }
 
     function setEqLobbyMode(mode) {
         const isFree = mode === 'free';
         document.getElementById('eq-mode-free-btn')?.classList.toggle('active', isFree);
-        document.getElementById('eq-mode-paid-btn')?.classList.toggle('active', !isFree);
-        const freePanel = document.getElementById('eq-free-panel');
-        const paidTiers = document.getElementById('eq-paid-tiers');
-        if (freePanel) freePanel.style.display = isFree ? 'block' : 'none';
-        if (paidTiers) paidTiers.style.display = isFree ? 'none' : 'block';
+        document.getElementById('eq-count-2-btn')?.classList.toggle('active', mode === 2);
+        document.getElementById('eq-count-3-btn')?.classList.toggle('active', mode === 3);
+        document.getElementById('eq-free-panel').style.display = isFree ? 'block' : 'none';
+        document.getElementById('eq-paid-tiers').style.display = isFree ? 'none' : 'block';
+
+        const sub = document.getElementById('eq-mode-subtitle');
+        if (isFree) {
+            if (sub) sub.innerText = 'Play Free vs AI Bots • ₦0 Stake';
+            return;
+        }
+        selectedEqPlayerCount = mode === 3 ? 3 : 2;
+        if (sub) {
+            sub.innerText = selectedEqPlayerCount === 3
+                ? '3-Player Rotation • 1 Setter & 2 Guessers • 3x Pot'
+                : '3 Rounds • 4-Emoji Pick & Guess • 2x Pot';
+        }
+        renderEqLobbyStatsAndPayouts();
     }
 
     socket.on('lounge_stats_update', (data) => {
         latestLoungeStats = data;
-        const { waitingCounts, activeCounts, eqWaitingCounts, eqActiveCounts } = data;
-        const stakeTiers = [100, 500, 1000, 5000, 10000, 25000];
-        
-        stakeTiers.forEach(stake => {
-            const waiting = waitingCounts && waitingCounts[stake] ? waitingCounts[stake] : 0;
-            const active = activeCounts && activeCounts[stake] ? activeCounts[stake] : 0;
-            const statEl = document.getElementById(`lounge-stat-${stake}`);
-            if (statEl) {
-                statEl.innerHTML = `🟢 ${active} Active Hunters | ⏳ ${waiting} Waiting`;
-            }
-
-            const qWaiting = eqWaitingCounts && eqWaitingCounts[stake] ? eqWaitingCounts[stake] : 0;
-            const qActive = eqActiveCounts && eqActiveCounts[stake] ? eqActiveCounts[stake] : 0;
-            const qStatEl = document.getElementById(`eq-stat-${stake}`);
-            if (qStatEl) {
-                qStatEl.innerHTML = `🟢 ${qActive} Active | ⏳ ${qWaiting} Waiting`;
-            }
-        });
-
+        renderTreasureLobbyStatsAndPayouts();
+        renderEqLobbyStatsAndPayouts();
         renderWhotLobbyStatsAndPayouts();
     });
 
@@ -1853,9 +1927,11 @@
     function selectGame(gameId) {
         if (gameId === 'treasure') {
             switchScreen('lobby-screen');
+            renderTreasureLobbyStatsAndPayouts();
             updateLobbyWallet();
         } else if (gameId === 'emoji-question') {
             switchScreen('eq-lobby-screen');
+            renderEqLobbyStatsAndPayouts();
             updateLobbyWallet();
         } else if (gameId === 'whot') {
             switchScreen('whot-lobby-screen');
@@ -1877,7 +1953,7 @@
     }
 
     // ==========================================
-    // EMOJI QUESTION 1v1 CLIENT LOGIC (MULTIPLAYER + PLAY FREE VS BOT)
+    // EMOJI QUESTION (2P & 3P + PLAY FREE VS BOT)
     // ==========================================
     let eqTimerInterval = null;
     let eqTurnSecondsLeft = 20;
@@ -2041,28 +2117,43 @@
             emojis: [...eqSelectedEmojis],
             secretEmoji: eqSecretEmoji
         });
-        document.getElementById('eq-waiting-text').innerText = '4 emojis locked in! Shuffling for your opponent...';
+        document.getElementById('eq-waiting-text').innerText = '4 emojis locked in! Shuffling for your rivals...';
         showEqSubView('eq-waiting-view');
     }
 
     function updateEqScoreboardFromArrayOrMap(scores) {
+        const p3Wrap = document.getElementById('eq-p3-score-wrap');
         if (!scores) return;
         if (Array.isArray(scores) && scores.length >= 2) {
             document.getElementById('eq-p1-label').innerText = scores[0].username || 'P1';
             document.getElementById('eq-score-1').innerText = scores[0].score ?? 0;
             document.getElementById('eq-p2-label').innerText = scores[1].username || 'P2';
             document.getElementById('eq-score-2').innerText = scores[1].score ?? 0;
+            if (scores.length >= 3 && p3Wrap) {
+                p3Wrap.style.display = 'block';
+                document.getElementById('eq-p3-label').innerText = scores[2].username || 'P3';
+                document.getElementById('eq-score-3').innerText = scores[2].score ?? 0;
+            } else if (p3Wrap) {
+                p3Wrap.style.display = 'none';
+            }
         } else if (typeof scores === 'object') {
             document.getElementById('eq-score-1').innerText = scores[1] ?? 0;
             document.getElementById('eq-score-2').innerText = scores[2] ?? 0;
+            if (scores[3] !== undefined && p3Wrap) {
+                p3Wrap.style.display = 'block';
+                document.getElementById('eq-score-3').innerText = scores[3] ?? 0;
+            } else if (p3Wrap) {
+                p3Wrap.style.display = 'none';
+            }
         }
     }
 
-    function startPracticeEq() {
+    function startPracticeEq(playerCount = 2) {
         const username = localStorage.getItem('emoji_current_user_secure') || currentUser;
         if (!username) return alert("Please log in first!");
         currentUser = username;
 
+        const pc = Number(playerCount) === 3 ? 3 : 2;
         clearInterval(eqTimerInterval);
         clearTimeout(practiceBotTimeout);
         isPracticeMode = true;
@@ -2074,9 +2165,14 @@
         eqSecretEmoji = null;
         eqFullEmojiPool = buildClientEmojiPool();
 
+        const players = pc === 3 ? [username, '🤖 Bot Riddle', '🤖 Bot Quiz'] : [username, '🤖 Bot Riddle'];
+        const scoresObj = { 1: 0, 2: 0 };
+        if (pc === 3) scoresObj[3] = 0;
+
         practiceEqState = {
-            players: [username, '🤖 Bot Riddle'],
-            scores: { 1: 0, 2: 0 },
+            playerCount: pc,
+            players,
+            scores: scoresObj,
             turnNumber: 0,
             setterIndex: 0,
             phase: 'SETTING',
@@ -2086,8 +2182,8 @@
 
         let userObj = getCurrentUserObj();
         switchScreen('eq-game-screen');
-        document.getElementById('eq-active-title').innerText = '🤖 Play Free Riddle';
-        document.getElementById('eq-opponent-name').innerText = '🤖 Bot Riddle';
+        document.getElementById('eq-active-title').innerText = pc === 3 ? '🤖 3P Free Riddle' : '🤖 Play Free Riddle';
+        document.getElementById('eq-opponent-name').innerText = players.slice(1).join(' & ');
         document.getElementById('eq-current-stake').innerText = '0 (FREE)';
         document.getElementById('eq-game-wallet').innerText = `₦${userObj.balance.toLocaleString('en-NG', {minimumFractionDigits: 2})}`;
         document.getElementById('eq-message').innerText = '';
@@ -2098,10 +2194,10 @@
 
     function getPracticeEqScoresArray() {
         if (!practiceEqState) return [];
-        return [
-            { username: practiceEqState.players[0], score: practiceEqState.scores[1] },
-            { username: practiceEqState.players[1], score: practiceEqState.scores[2] }
-        ];
+        return practiceEqState.players.map((uname, idx) => ({
+            username: uname,
+            score: practiceEqState.scores[idx + 1] || 0
+        }));
     }
 
     function advancePracticeEqTurn() {
@@ -2110,25 +2206,32 @@
         clearTimeout(practiceBotTimeout);
 
         const st = practiceEqState;
-        if (st.turnNumber >= 6 && st.turnNumber % 2 === 0) {
-            if (st.scores[1] !== st.scores[2]) {
+        const numPlayers = st.players.length;
+        const totalTurns = numPlayers * 3;
+
+        if (st.turnNumber >= totalTurns && st.turnNumber % numPlayers === 0) {
+            const scoresArr = getPracticeEqScoresArray();
+            const maxScore = Math.max(...scoresArr.map(s => s.score));
+            const topPlayers = scoresArr.filter(s => s.score === maxScore);
+            if (topPlayers.length === 1) {
                 endPracticeEq();
                 return;
             }
         }
 
         st.turnNumber += 1;
-        st.setterIndex = (st.turnNumber - 1) % 2;
+        st.setterIndex = (st.turnNumber - 1) % numPlayers;
         st.phase = 'SETTING';
         eqSelectedEmojis = [];
         eqSecretEmoji = null;
 
         updateEqScoreboardFromArrayOrMap(getPracticeEqScoresArray());
-        const roundNum = Math.ceil(st.turnNumber / 2);
-        document.getElementById('eq-round-badge').innerText = st.turnNumber > 6 ? 'SUDDEN DEATH' : `Round ${roundNum}/3`;
+        const roundNum = Math.ceil(st.turnNumber / numPlayers);
+        document.getElementById('eq-round-badge').innerText = st.turnNumber > totalTurns ? 'SUDDEN DEATH' : `Round ${roundNum}/3`;
 
         const banner = document.getElementById('eq-turn-banner');
         const isUserSetter = st.setterIndex === 0;
+        const setterName = st.players[st.setterIndex];
 
         if (isUserSetter) {
             banner.innerHTML = `👉 <strong style="color: #00ff66;">YOUR TURN TO SET 4 EMOJIS</strong>`;
@@ -2143,9 +2246,9 @@
                 beginPracticeEqGuess(autoPicked, autoPicked[0]);
             });
         } else {
-            banner.innerHTML = `⏳ <strong style="color: var(--neon-gold);">🤖 BOT RIDDLE IS PICKING 4 EMOJIS...</strong>`;
+            banner.innerHTML = `⏳ <strong style="color: var(--neon-gold);">${setterName} IS PICKING 4 EMOJIS...</strong>`;
             banner.style.borderColor = 'var(--neon-gold)';
-            document.getElementById('eq-waiting-text').innerText = 'Get ready! 🤖 Bot Riddle is choosing 4 emojis and marking 1 secret target.';
+            document.getElementById('eq-waiting-text').innerText = `Get ready! ${setterName} is choosing 4 emojis and marking 1 secret target.`;
             showEqSubView('eq-waiting-view');
             startEqTurnCountdown(20);
 
@@ -2167,13 +2270,16 @@
         st.secretEmoji = secretEmoji;
         st.shuffledEmojis = shuffleLocalArray(emojis);
 
+        const setterName = st.players[st.setterIndex];
+        const guesserIndices = st.players.map((_, i) => i).filter(i => i !== st.setterIndex);
+        const isUserGuesser = guesserIndices.includes(0);
+
         const banner = document.getElementById('eq-turn-banner');
-        const isUserGuesser = st.setterIndex === 1;
 
         if (isUserGuesser) {
             banner.innerHTML = `🎯 <strong style="color: #00ff66;">YOUR TURN TO GUESS!</strong>`;
             banner.style.borderColor = '#00ff66';
-            document.getElementById('eq-guess-prompt').innerText = 'Which emoji did 🤖 Bot Riddle mark as RIGHT?';
+            document.getElementById('eq-guess-prompt').innerText = `Which emoji did ${setterName} mark as RIGHT?`;
 
             const box = document.getElementById('eq-guess-options');
             box.innerHTML = '';
@@ -2199,9 +2305,9 @@
                 resolvePracticeEqTurn(null, true);
             });
         } else {
-            banner.innerHTML = `⏳ <strong style="color: #ff003c;">🤖 BOT RIDDLE IS GUESSING...</strong>`;
+            banner.innerHTML = `⏳ <strong style="color: #ff003c;">BOTS ARE GUESSING...</strong>`;
             banner.style.borderColor = '#ff003c';
-            document.getElementById('eq-waiting-text').innerText = `Shuffled set sent: ${st.shuffledEmojis.join('  ')} — Waiting for 🤖 Bot Riddle...`;
+            document.getElementById('eq-waiting-text').innerText = `Shuffled set sent: ${st.shuffledEmojis.join('  ')} — Waiting for bot guesses...`;
             showEqSubView('eq-waiting-view');
             startEqTurnCountdown(8);
 
@@ -2221,27 +2327,36 @@
         const st = practiceEqState;
         st.phase = 'RESULT';
 
-        const setterNum = st.setterIndex + 1;
-        const guesserNum = (1 - st.setterIndex) + 1;
-        const setterName = st.players[st.setterIndex];
-        const guesserName = st.players[1 - st.setterIndex];
+        const setterIdx = st.setterIndex;
+        const setterName = st.players[setterIdx];
+        const guesserIndices = st.players.map((_, i) => i).filter(i => i !== setterIdx);
 
-        const isCorrect = !timedOut && guessedEmoji === st.secretEmoji;
-        if (isCorrect) {
-            st.scores[guesserNum] += 1;
-        } else {
-            st.scores[setterNum] += 1;
+        const correctNames = [];
+        guesserIndices.forEach(gIdx => {
+            const gName = st.players[gIdx];
+            const pick = (gIdx === 0 && !timedOut)
+                ? guessedEmoji
+                : st.shuffledEmojis[Math.floor(Math.random() * st.shuffledEmojis.length)];
+            if (pick === st.secretEmoji) {
+                correctNames.push(gName);
+                st.scores[gIdx + 1] = (st.scores[gIdx + 1] || 0) + 1;
+            }
+        });
+
+        const anyCorrect = correctNames.length > 0;
+        if (!anyCorrect) {
+            st.scores[setterIdx + 1] = (st.scores[setterIdx + 1] || 0) + 1;
         }
 
-        const pointWinnerName = isCorrect ? guesserName : setterName;
+        const pointWinnerName = anyCorrect ? correctNames.join(' & ') : setterName;
         updateEqScoreboardFromArrayOrMap(getPracticeEqScoresArray());
 
         document.getElementById('eq-result-emoji').innerText = st.secretEmoji || '🎯';
-        document.getElementById('eq-result-title').innerText = isCorrect
+        document.getElementById('eq-result-title').innerText = anyCorrect
             ? `Guessed Right! +1 to ${pointWinnerName}`
             : timedOut
-            ? `Time Up! +1 to ${pointWinnerName}`
-            : `Wrong Pick! +1 to ${pointWinnerName}`;
+            ? `Time Up! +1 to ${setterName}`
+            : `Missed! +1 to ${setterName}`;
         document.getElementById('eq-result-sub').innerText = `Secret right emoji: ${st.secretEmoji}. Next turn starting shortly...`;
         showEqSubView('eq-result-view');
 
@@ -2260,23 +2375,25 @@
         const scoresArr = getPracticeEqScoresArray();
         updateEqScoreboardFromArrayOrMap(scoresArr);
 
-        const winnerName = st.scores[1] > st.scores[2] ? st.players[0] : st.players[1];
+        const sorted = [...scoresArr].sort((a, b) => b.score - a.score);
+        const winnerName = sorted[0] ? sorted[0].username : currentUser;
         const banner = document.getElementById('eq-turn-banner');
         const msgEl = document.getElementById('eq-message');
+        const scoreSummary = scoresArr.map(s => `${s.username}: ${s.score}`).join(' | ');
 
         if (winnerName === currentUser) {
             banner.innerHTML = `<strong style="color: #00ff66;">🎉 FREE MODE VICTORY! YOU WON!</strong>`;
-            msgEl.innerHTML = `🎉 You beat 🤖 Bot Riddle (${st.scores[1]} - ${st.scores[2]})! Ready for real stakes?`;
+            msgEl.innerHTML = `🎉 You won Free Mode (${scoreSummary})! Ready for real stakes?`;
             showWinModal({
                 gameLabel: 'EMOJI QUESTION FREE MODE',
-                title: 'YOU WON THE DUEL!',
+                title: 'YOU WON!',
                 amountText: '₦0 (FREE)',
-                subtitle: `Final Score: ${st.scores[1]} - ${st.scores[2]} vs 🤖 Bot Riddle`,
+                subtitle: scoreSummary,
                 emoji: '🧠🏆'
             });
         } else {
-            banner.innerHTML = `<strong style="color: #ff003c;">🤖 BOT RIDDLE WON!</strong>`;
-            msgEl.innerText = `🤖 Bot Riddle won (${st.scores[2]} - ${st.scores[1]}). Tap Back to Lobby to try again!`;
+            banner.innerHTML = `<strong style="color: #ff003c;">🤖 ${escapeHtml(winnerName)} WON!</strong>`;
+            msgEl.innerText = `${winnerName} won (${scoreSummary}). Tap Back to Lobby to try again!`;
         }
 
         document.getElementById('eq-result-emoji').innerText = '🏆';
@@ -2300,6 +2417,7 @@
             return;
         }
 
+        const pc = selectedEqPlayerCount;
         selectedStake = stakeAmount;
         selectedGroupName = roomTitle;
         activeGameMode = 'emoji-question';
@@ -2309,39 +2427,48 @@
         eqSecretEmoji = null;
 
         switchScreen('eq-game-screen');
-        document.getElementById('eq-active-title').innerText = roomTitle;
-        document.getElementById('eq-opponent-name').innerText = 'Searching...';
+        document.getElementById('eq-active-title').innerText = `${roomTitle} (${pc}P)`;
+        document.getElementById('eq-opponent-name').innerText = pc === 3 ? 'Waiting for 2 rivals...' : 'Searching...';
         document.getElementById('eq-current-stake').innerText = stakeAmount.toLocaleString();
         document.getElementById('eq-game-wallet').innerText = `₦${userObj.balance.toLocaleString('en-NG', {minimumFractionDigits: 2})}`;
         document.getElementById('eq-round-badge').innerText = 'Round 1/3';
         document.getElementById('eq-timer').innerText = '20s';
         document.getElementById('eq-score-1').innerText = '0';
         document.getElementById('eq-score-2').innerText = '0';
+        document.getElementById('eq-p3-score-wrap').style.display = pc === 3 ? 'block' : 'none';
+        document.getElementById('eq-score-3').innerText = '0';
         document.getElementById('eq-message').innerText = '';
-        document.getElementById('eq-turn-banner').innerText = '⏳ Waiting for an opponent...';
+        document.getElementById('eq-turn-banner').innerText = `⏳ Waiting for ${pc - 1} more player${pc === 3 ? 's' : ''}...`;
         document.getElementById('eq-whatsapp-invite-box').style.display = 'block';
         showEqSubView('eq-waiting-view');
-        document.getElementById('eq-waiting-text').innerText = 'Finding a 1v1 rival...';
+        document.getElementById('eq-waiting-text').innerText = `Finding ${pc} players for ${roomTitle}...`;
 
         socket.emit('register_session', { username });
         socket.emit('join_queue', {
             username,
             stake: stakeAmount,
-            gameType: 'emoji-question'
+            gameType: 'emoji-question',
+            playerCount: pc
         });
     }
 
     function shareEqWhatsAppInvite() {
         const stakeText = selectedStake ? `₦${selectedStake.toLocaleString()}` : 'our match';
+        const modeText = selectedEqPlayerCount === 3 ? '3-Player Emoji Question' : 'Emoji Question';
         if (activeChallengeCode) {
-            const text = encodeURIComponent(`🧠 Join my private Emoji Question 1v1 match! Stake: ${stakeText}. Click here to join: ${window.location.origin}/?challenge=${activeChallengeCode}&ref=${encodeURIComponent(currentUser)}`);
+            const text = encodeURIComponent(`🧠 Join my private ${modeText} match! Stake: ${stakeText}. Click here to join: ${window.location.origin}/?challenge=${activeChallengeCode}&ref=${encodeURIComponent(currentUser)}`);
             window.open(`https://wa.me/?text=${text}`, '_blank');
             return;
         }
-        socket.emit('create_challenge', { username: currentUser, stake: selectedStake, gameType: 'emoji-question' }, (res) => {
+        socket.emit('create_challenge', {
+            username: currentUser,
+            stake: selectedStake,
+            gameType: 'emoji-question',
+            playerCount: selectedEqPlayerCount
+        }, (res) => {
             if (res && res.success) {
                 activeChallengeCode = res.challengeCode;
-                const text = encodeURIComponent(`🧠 Join my private Emoji Question 1v1 match! Stake: ${stakeText}. Click here to join: ${window.location.origin}/?challenge=${activeChallengeCode}&ref=${encodeURIComponent(currentUser)}`);
+                const text = encodeURIComponent(`🧠 Join my private ${modeText} match! Stake: ${stakeText}. Click here to join: ${window.location.origin}/?challenge=${activeChallengeCode}&ref=${encodeURIComponent(currentUser)}`);
                 window.open(`https://wa.me/?text=${text}`, '_blank');
             } else {
                 alert("Could not generate invite link right now.");
@@ -2358,8 +2485,8 @@
         document.getElementById('eq-whatsapp-invite-box').style.display = 'none';
 
         if (Array.isArray(data.scores)) {
-            const oppObj = data.scores.find(p => p.username !== currentUser);
-            if (oppObj) document.getElementById('eq-opponent-name').innerText = oppObj.username;
+            const rivals = data.scores.filter(p => p.username !== currentUser).map(p => p.username);
+            if (rivals.length > 0) document.getElementById('eq-opponent-name').innerText = rivals.join(' & ');
             updateEqScoreboardFromArrayOrMap(data.scores);
         }
 
@@ -2385,7 +2512,6 @@
             showEqSubView('eq-setter-view');
         } else {
             const setterLabel = data.setterName || 'Opponent';
-            document.getElementById('eq-opponent-name').innerText = setterLabel;
             banner.innerHTML = `⏳ <strong style="color: var(--neon-gold);">${setterLabel} IS PICKING 4 EMOJIS...</strong>`;
             banner.style.borderColor = 'var(--neon-gold)';
             document.getElementById('eq-waiting-text').innerText = `Get ready! ${setterLabel} is choosing 4 emojis and marking 1 secret target.`;
@@ -2400,13 +2526,13 @@
         document.getElementById('eq-whatsapp-invite-box').style.display = 'none';
         startEqTurnCountdown(data.seconds || 8);
 
-        const isGuesser = String(data.guesserName || '') === String(currentUser)
-            || String(data.guesserId || '') === String(currentUser);
+        const isGuesser = Array.isArray(data.guesserNames)
+            ? data.guesserNames.includes(currentUser)
+            : (String(data.guesserName || '') === String(currentUser) || String(data.guesserId || '') === String(currentUser));
         const banner = document.getElementById('eq-turn-banner');
+        const setterLabel = data.setterName || 'Setter';
 
         if (isGuesser) {
-            const setterLabel = data.setterName || 'Opponent';
-            document.getElementById('eq-opponent-name').innerText = setterLabel;
             banner.innerHTML = `🎯 <strong style="color: #00ff66;">YOUR TURN TO GUESS!</strong>`;
             banner.style.borderColor = '#00ff66';
             document.getElementById('eq-guess-prompt').innerText = `Which emoji did ${setterLabel} mark as RIGHT?`;
@@ -2434,8 +2560,9 @@
             });
             showEqSubView('eq-guesser-view');
         } else {
-            const guesserLabel = data.guesserName || 'Opponent';
-            document.getElementById('eq-opponent-name').innerText = guesserLabel;
+            const guesserLabel = Array.isArray(data.guesserNames) && data.guesserNames.length > 0
+                ? data.guesserNames.join(' & ')
+                : (data.guesserName || 'Opponent');
             banner.innerHTML = `⏳ <strong style="color: #ff003c;">${guesserLabel} IS GUESSING...</strong>`;
             banner.style.borderColor = '#ff003c';
             document.getElementById('eq-waiting-text').innerText = `Shuffled set sent: ${(data.options || []).join('  ')} — Waiting for ${guesserLabel}...`;
@@ -2454,7 +2581,7 @@
             ? `Guessed Right! +1 to ${winnerName}`
             : data.timedOut
             ? `Time Up! +1 to ${winnerName}`
-            : `Wrong Pick! +1 to ${winnerName}`;
+            : `Missed! +1 to ${winnerName}`;
         document.getElementById('eq-result-sub').innerText = `Secret right emoji: ${data.secretEmoji || '?'}. Next turn starting shortly...`;
         showEqSubView('eq-result-view');
     });
@@ -2470,6 +2597,7 @@
         const banner = document.getElementById('eq-turn-banner');
         const msgEl = document.getElementById('eq-message');
         const winnerName = data.winnerName || data.winner;
+        const scoreText = Array.isArray(data.scores) ? data.scores.map(s => `${s.username}: ${s.score}`).join(' | ') : '';
 
         if (!winnerName) {
             banner.innerHTML = `<strong style="color: var(--neon-gold);">🤝 MATCH DRAW — STAKES REFUNDED</strong>`;
@@ -2481,25 +2609,23 @@
             banner.innerHTML = `<strong style="color: #00ff66;">🎉 VICTORY! YOU WON!</strong>`;
             msgEl.innerHTML = data.netWinnings
                 ? `🎉 You won <strong>₦${Number(data.netWinnings).toLocaleString()}</strong> (after ${data.commissionPercent || 0}% commission).`
-                : `🏆 You won the 1v1 match!`;
+                : `🏆 You won the match!`;
 
             showWinModal({
-                gameLabel: 'EMOJI QUESTION 1v1 VICTORY',
-                title: 'YOU WON THE DUEL!',
+                gameLabel: 'EMOJI QUESTION VICTORY',
+                title: 'YOU WON!',
                 amountText: data.netWinnings ? `+₦${Number(data.netWinnings).toLocaleString()}` : '🏆 WINNER',
-                subtitle: data.forfeit
-                    ? 'Opponent disconnected—full match payout credited!'
-                    : `Final Score: ${data.scores?.[0]?.score ?? 0} - ${data.scores?.[1]?.score ?? 0}`,
+                subtitle: data.forfeit ? 'Rival disconnected—match payout credited!' : scoreText,
                 emoji: '🧠🏆'
             });
         } else {
-            banner.innerHTML = `<strong style="color: #ff003c;">❌ OPPONENT WON!</strong>`;
+            banner.innerHTML = `<strong style="color: #ff003c;">❌ ${escapeHtml(winnerName)} WON!</strong>`;
             msgEl.innerText = `${winnerName} took the match. ₦${selectedStake.toLocaleString()} stake deducted.`;
         }
 
         document.getElementById('eq-result-emoji').innerText = '🏆';
         document.getElementById('eq-result-title').innerText = winnerName ? `${winnerName} Wins!` : 'Match Draw';
-        document.getElementById('eq-result-sub').innerText = data.forfeit ? 'Opponent disconnected.' : 'Match complete.';
+        document.getElementById('eq-result-sub').innerText = data.forfeit ? 'Rival disconnected.' : 'Match complete.';
         showEqSubView('eq-result-view');
 
         updateLobbyWallet();
@@ -2539,28 +2665,30 @@
         practiceEqState = null;
         activeGameMode = null;
         switchScreen('eq-lobby-screen');
+        renderEqLobbyStatsAndPayouts();
         updateLobbyWallet();
     }
 
     // ==========================================
-    // EMOJI TREASURE HUNT (MULTIPLAYER + PLAY FREE)
+    // EMOJI TREASURE HUNT (2P & 3P + PLAY FREE)
     // ==========================================
-    function startPracticeTreasure() {
+    function startPracticeTreasure(playerCount = 2) {
         const username = localStorage.getItem('emoji_current_user_secure') || currentUser;
         if (!username) return alert("Please log in first!");
         currentUser = username;
 
+        const pc = Number(playerCount) === 3 ? 3 : 2;
         clearInterval(timerInterval);
         clearTimeout(practiceBotTimeout);
         isPracticeMode = true;
         selectedStake = 0;
-        selectedGroupName = "Free Mode (vs AI Bot)";
+        selectedGroupName = `Free Mode (${pc}P vs AI Bots)`;
         activeGameMode = 'treasure';
         activeChallengeCode = null;
 
         switchScreen('game-screen');
         document.getElementById('display-user').innerText = username;
-        document.getElementById('active-group-title').innerText = "🤖 Play Free Hunt";
+        document.getElementById('active-group-title').innerText = pc === 3 ? "🤖 3P Free Hunt" : "🤖 Play Free Hunt";
         document.getElementById('current-stake-display').innerText = "0 (FREE)";
         updateWalletDisplay();
         document.getElementById('whatsapp-invite-box').style.display = 'none';
@@ -2570,7 +2698,7 @@
         treasureIndex = Math.floor(Math.random() * 40);
         document.getElementById('current-target-emoji').innerText = currentTreasureEmoji;
 
-        roomPlayers = [username, '🤖 Bot Rival'];
+        roomPlayers = pc === 3 ? [username, '🤖 Bot Rival 1', '🤖 Bot Rival 2'] : [username, '🤖 Bot Rival'];
         currentTurnPlayer = username;
         isMyTurn = true;
         gameActive = true;
@@ -2578,7 +2706,7 @@
         turnTimeLeft = 6;
 
         document.getElementById('timer').innerText = matchTimeLeft + 's';
-        document.getElementById('message').innerText = `🤖 Free Mode vs Bot Rival! Find ${currentTreasureEmoji} first!`;
+        document.getElementById('message').innerText = `🤖 ${pc}-Player Free Mode! Find ${currentTreasureEmoji} first!`;
         updateTurnDisplay();
 
         const gridEl = document.getElementById('game-grid');
@@ -2625,9 +2753,10 @@
         clearTimeout(practiceBotTimeout);
         if (!gameActive || !isPracticeMode || isMyTurn) return;
 
+        const activeBotName = currentTurnPlayer;
         const delay = 1000 + Math.floor(Math.random() * 1000);
         practiceBotTimeout = setTimeout(() => {
-            if (!gameActive || !isPracticeMode || isMyTurn) return;
+            if (!gameActive || !isPracticeMode || isMyTurn || currentTurnPlayer !== activeBotName) return;
 
             const boxes = Array.from(document.querySelectorAll('#game-grid .box'));
             const availableIndices = [];
@@ -2643,21 +2772,28 @@
             const chosenBox = boxes[pickIdx];
 
             if (pickIdx === treasureIndex) {
-                endPracticeTreasure('🤖 Bot Rival', 'treasure_found');
+                endPracticeTreasure(activeBotName, 'treasure_found');
             } else {
                 const decoy = decoyPool[Math.floor(Math.random() * decoyPool.length)];
                 chosenBox.classList.add('revealed');
                 chosenBox.innerText = decoy;
                 chosenBox.disabled = true;
 
-                currentTurnPlayer = currentUser;
-                isMyTurn = true;
+                const nextIdx = (roomPlayers.indexOf(activeBotName) + 1) % roomPlayers.length;
+                currentTurnPlayer = roomPlayers[nextIdx];
+                isMyTurn = (currentTurnPlayer === currentUser);
                 turnTimeLeft = 6;
                 updateTurnDisplay();
-                boxes.forEach((b) => {
-                    if (!b.classList.contains('revealed')) b.disabled = false;
-                });
-                document.getElementById('message').innerText = "🤖 Bot Rival missed! Your turn!";
+
+                if (isMyTurn) {
+                    boxes.forEach((b) => {
+                        if (!b.classList.contains('revealed')) b.disabled = false;
+                    });
+                    document.getElementById('message').innerText = `${activeBotName} missed! Your turn!`;
+                } else {
+                    document.getElementById('message').innerText = `${activeBotName} missed! ${currentTurnPlayer}'s turn...`;
+                    schedulePracticeTreasureBotTurn();
+                }
             }
         }, delay);
     }
@@ -2681,24 +2817,25 @@
             document.getElementById('message').innerHTML = `⏱️ Free Mode match timed out! Draw.`;
             document.getElementById('turn-indicator').innerText = "Free Mode Draw";
         } else if (winnerName === currentUser) {
-            document.getElementById('message').innerHTML = `🎉 You beat 🤖 Bot Rival in Free Mode! Ready for real stakes?`;
+            document.getElementById('message').innerHTML = `🎉 You beat the bots in Free Mode! Ready for real stakes?`;
             document.getElementById('turn-indicator').innerHTML = `<strong style="color: #00ff66;">🎉 Free Mode Victory!</strong>`;
             showWinModal({
                 gameLabel: 'PLAY FREE VICTORY',
                 title: 'TREASURE FOUND!',
                 amountText: '₦0 (FREE)',
-                subtitle: `You found ${currentTreasureEmoji} before 🤖 Bot Rival!`,
+                subtitle: `You found ${currentTreasureEmoji} first!`,
                 emoji: `${currentTreasureEmoji}🏆`
             });
         } else {
-            document.getElementById('message').innerHTML = `🤖 Bot Rival found ${currentTreasureEmoji} first! Tap Back to Lobby to try again.`;
-            document.getElementById('turn-indicator').innerHTML = `<strong style="color: #ff003c;">🤖 Bot Rival Won!</strong>`;
+            document.getElementById('message').innerHTML = `${winnerName} found ${currentTreasureEmoji} first! Tap Back to Lobby to try again.`;
+            document.getElementById('turn-indicator').innerHTML = `<strong style="color: #ff003c;">${escapeHtml(winnerName)} Won!</strong>`;
         }
     }
 
     function joinGameQueue(stakeAmount, groupName) {
         isPracticeMode = false;
         clearTimeout(practiceBotTimeout);
+        const pc = selectedTreasurePlayerCount;
         selectedStake = stakeAmount;
         selectedGroupName = groupName;
         activeGameMode = 'treasure';
@@ -2713,19 +2850,19 @@
 
         let userObj = getCurrentUserObj();
         if (userObj.balance < stakeAmount) {
-            alert(`Insufficient wallet balance! You need at least ₦${stakeAmount.toLocaleString()} to participate in the ${groupName}. Please deposit funds in the Cashier.`);
+            alert(`Insufficient wallet balance! You need at least ₦${stakeAmount.toLocaleString()} to participate in ${groupName}. Please deposit funds in the Cashier.`);
             showWalletCashier();
             return;
         }
 
         switchScreen('game-screen');
         document.getElementById('display-user').innerText = username;
-        document.getElementById('active-group-title').innerText = groupName;
+        document.getElementById('active-group-title').innerText = `${groupName} (${pc}P)`;
         document.getElementById('current-stake-display').innerText = stakeAmount.toLocaleString();
         updateWalletDisplay();
         
-        document.getElementById('message').innerText = "⏳ Looking for an opponent... Please wait!";
-        document.getElementById('turn-indicator').innerText = "Searching queue...";
+        document.getElementById('message').innerText = `⏳ Waiting for ${pc} players in ${groupName}...`;
+        document.getElementById('turn-indicator').innerText = `Searching ${pc}P queue...`;
         document.getElementById('whatsapp-invite-box').style.display = 'block';
 
         const gridEl = document.getElementById('game-grid');
@@ -2744,7 +2881,8 @@
         socket.emit('join_queue', {
             username: username,
             stake: stakeAmount,
-            gameType: 'treasure'
+            gameType: 'treasure',
+            playerCount: pc
         });
     }
 
@@ -2753,12 +2891,12 @@
         currentRoomId = data.roomId;
         const currentUsername = localStorage.getItem('emoji_current_user_secure');
         roomPlayers = data.players; 
-        const opponentName = roomPlayers.find(p => p !== currentUsername) || 'Opponent';
+        const rivals = roomPlayers.filter(p => p !== currentUsername);
         
         currentTurnPlayer = roomPlayers[0];
         isMyTurn = (currentTurnPlayer === currentUsername);
 
-        document.getElementById('message').innerText = `🎉 Match found against ${opponentName}! Game starting...`;
+        document.getElementById('message').innerText = `🎉 ${roomPlayers.length}-Player match found vs ${rivals.join(' & ')}! Game starting...`;
         document.getElementById('whatsapp-invite-box').style.display = 'none';
         
         currentTreasureEmoji = data.targetEmoji;
@@ -2812,15 +2950,21 @@
 
     function shareWhatsAppInvite() {
         const stakeText = selectedStake ? `₦${selectedStake.toLocaleString()}` : 'our match';
+        const modeText = selectedTreasurePlayerCount === 3 ? '3-Player Emoji Treasure Hunt' : 'Emoji Treasure Hunt';
         if (activeChallengeCode) {
-            const text = encodeURIComponent(`Bro, join my private 1v1 match on Emoji Treasure Hunt! Stake: ${stakeText}. Click here to play and register/deposit: ${window.location.origin}/?challenge=${activeChallengeCode}&ref=${encodeURIComponent(currentUser)}`);
+            const text = encodeURIComponent(`Bro, join my private ${modeText} match! Stake: ${stakeText}. Click here to play and register/deposit: ${window.location.origin}/?challenge=${activeChallengeCode}&ref=${encodeURIComponent(currentUser)}`);
             window.open(`https://wa.me/?text=${text}`, '_blank');
             return;
         }
-        socket.emit('create_challenge', { username: currentUser, stake: selectedStake, gameType: 'treasure' }, (res) => {
+        socket.emit('create_challenge', {
+            username: currentUser,
+            stake: selectedStake,
+            gameType: 'treasure',
+            playerCount: selectedTreasurePlayerCount
+        }, (res) => {
             if (res && res.success) {
                 activeChallengeCode = res.challengeCode;
-                const text = encodeURIComponent(`Bro, join my private 1v1 match on Emoji Treasure Hunt! Stake: ${stakeText}. Click here to play and register/deposit: ${window.location.origin}/?challenge=${activeChallengeCode}&ref=${encodeURIComponent(currentUser)}`);
+                const text = encodeURIComponent(`Bro, join my private ${modeText} match! Stake: ${stakeText}. Click here to play and register/deposit: ${window.location.origin}/?challenge=${activeChallengeCode}&ref=${encodeURIComponent(currentUser)}`);
                 window.open(`https://wa.me/?text=${text}`, '_blank');
             } else {
                 alert("Could not generate invite link right now.");
@@ -2860,8 +3004,8 @@
             turnEl.innerHTML = `👉 <strong style="color: #00ff66;">YOUR TURN!</strong> (${turnTimeLeft}s left)`;
             turnEl.style.borderColor = '#00ff66';
         } else {
-            const oppLabel = isPracticeMode ? "🤖 BOT'S TURN" : "OPPONENT'S TURN";
-            turnEl.innerHTML = `⏳ <strong style="color: #ff003c;">${oppLabel}</strong> (${turnTimeLeft}s left)`;
+            const oppLabel = currentTurnPlayer ? `${currentTurnPlayer}'S TURN` : "OPPONENT'S TURN";
+            turnEl.innerHTML = `⏳ <strong style="color: #ff003c;">${escapeHtml(oppLabel)}</strong> (${turnTimeLeft}s left)`;
             turnEl.style.borderColor = '#ff003c';
         }
     }
@@ -2869,7 +3013,10 @@
     function passTurnToOpponent() {
         if (!gameActive) return;
         const currentUsername = localStorage.getItem('emoji_current_user_secure') || currentUser;
-        currentTurnPlayer = roomPlayers.find(p => p !== currentTurnPlayer);
+        const idx = roomPlayers.indexOf(currentTurnPlayer);
+        currentTurnPlayer = roomPlayers.length > 0
+            ? roomPlayers[(idx === -1 ? 0 : idx + 1) % roomPlayers.length]
+            : currentUsername;
         isMyTurn = (currentTurnPlayer === currentUsername);
         turnTimeLeft = 6; 
 
@@ -2881,7 +3028,9 @@
             }
         });
 
-        document.getElementById('message').innerText = isMyTurn ? "⏱️ Opponent timed out! It's your turn now!" : "⏱️ Your turn expired! Waiting for opponent...";
+        document.getElementById('message').innerText = isMyTurn
+            ? "⏱️ Turn timed out! It's your turn now!"
+            : `⏱️ Turn passed to ${currentTurnPlayer}...`;
         if (isPracticeMode && !isMyTurn) {
             schedulePracticeTreasureBotTurn();
         }
@@ -2896,17 +3045,42 @@
             box.innerText = data.decoyEmoji;
             box.disabled = true;
         }
-        const currentUsername = localStorage.getItem('emoji_current_user_secure');
-        currentTurnPlayer = currentUsername;
-        isMyTurn = true;
+        const currentUsername = localStorage.getItem('emoji_current_user_secure') || currentUser;
+        if (data.nextTurn) {
+            currentTurnPlayer = data.nextTurn;
+        } else {
+            const idx = roomPlayers.indexOf(currentTurnPlayer);
+            currentTurnPlayer = roomPlayers.length > 0
+                ? roomPlayers[(idx === -1 ? 0 : idx + 1) % roomPlayers.length]
+                : currentUsername;
+        }
+        isMyTurn = (currentTurnPlayer === currentUsername);
         turnTimeLeft = 6;
         updateTurnDisplay();
         boxes.forEach((b) => {
             if (!b.classList.contains('revealed')) {
-                b.disabled = false;
+                b.disabled = !isMyTurn;
             }
         });
-        document.getElementById('message').innerText = "Opponent picked wrong! Your turn to choose!";
+        document.getElementById('message').innerText = isMyTurn
+            ? "Wrong box! Your turn to choose!"
+            : `Wrong box! ${currentTurnPlayer}'s turn...`;
+    });
+
+    socket.on('player_left_room', (data) => {
+        if (!gameActive || isPracticeMode) return;
+        roomPlayers = roomPlayers.filter(p => p !== data.username);
+        const currentUsername = localStorage.getItem('emoji_current_user_secure') || currentUser;
+        if (data.nextTurn) {
+            currentTurnPlayer = data.nextTurn;
+            isMyTurn = (currentTurnPlayer === currentUsername);
+            turnTimeLeft = 6;
+            updateTurnDisplay();
+            document.querySelectorAll('#game-grid .box').forEach(b => {
+                if (!b.classList.contains('revealed')) b.disabled = !isMyTurn;
+            });
+        }
+        document.getElementById('message').innerText = `⚠️ ${data.username} left the match. Remaining players continue!`;
     });
 
     socket.on('game_over', (data) => {
@@ -2950,7 +3124,7 @@
             });
         } else {
             document.getElementById('message').innerHTML = `❌ Game Over! ${data.winner} found the treasure first. ₦${selectedStake.toLocaleString()} stake deducted.`;
-            document.getElementById('turn-indicator').innerHTML = `<strong style="color: #ff003c;">❌ Opponent Won!</strong>`;
+            document.getElementById('turn-indicator').innerHTML = `<strong style="color: #ff003c;">❌ ${escapeHtml(data.winner)} Won!</strong>`;
         }
 
         updateLobbyWallet();
@@ -3897,6 +4071,7 @@
 
         isPracticeMode = false;
         switchScreen('lobby-screen');
+        renderTreasureLobbyStatsAndPayouts();
         updateLobbyWallet();
     }
 
@@ -3963,18 +4138,23 @@
             let randomDecoy = decoyPool[Math.floor(Math.random() * decoyPool.length)];
             boxEl.innerText = randomDecoy;
             boxEl.disabled = true;
-            messageEl.innerText = isPracticeMode ? "Wrong box! 🤖 Bot Rival's turn..." : "Wrong box! Turn passing to opponent...";
+
+            const idx = roomPlayers.indexOf(currentUser);
+            const nextPlayer = roomPlayers.length > 0
+                ? roomPlayers[(idx === -1 ? 0 : idx + 1) % roomPlayers.length]
+                : currentUser;
 
             if (!isPracticeMode) {
                 socket.emit('play_turn', {
                     roomId: currentRoomId,
+                    username: currentUser,
                     index: index,
                     decoyEmoji: randomDecoy
                 });
             }
 
             isMyTurn = false;
-            currentTurnPlayer = roomPlayers.find(p => p !== currentUser);
+            currentTurnPlayer = nextPlayer;
             turnTimeLeft = 6;
             updateTurnDisplay();
 
@@ -3984,6 +4164,8 @@
                     b.disabled = true;
                 }
             });
+
+            messageEl.innerText = `Wrong box! Turn passed to ${currentTurnPlayer}...`;
 
             if (isPracticeMode) {
                 schedulePracticeTreasureBotTurn();

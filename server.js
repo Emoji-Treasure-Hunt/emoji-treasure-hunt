@@ -8,37 +8,25 @@ const bcrypt = require('bcrypt');
 const { Resend } = require('resend');
 require('dotenv').config();
 
-// Import PostgreSQL connection pool
 const pool = require('./db');
 
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-// Paystack Secret Key (prioritizes live environment variable, falls back to test key)
 const PAYSTACK_SECRET_KEY = process.env.PAYSTACK_LIVE_SECRET_KEY;
-
-// Initialize Resend with your Render environment variable
 const resend = new Resend(process.env.RESEND_API_KEY);
-
 const saltRounds = 10;
 
-// Emoji Question 1v1 (4-Emoji Pick & Guess) constants
-const EQ_TOTAL_TURNS = 6; // 3 full rounds (each player sets 3x and guesses 3x)
+// Emoji Question (4-Emoji Pick & Guess) constants
 const EQ_SET_SECONDS = 20;
 const EQ_GUESS_SECONDS = 8;
 const EQ_RESULT_PAUSE_MS = 6000;
 
-// Temporary memory store for OTP verification codes
 let otpStorage = {};
-
-// Track active user sessions to prevent multi-device login: username -> socketId
 let activeUserSessions = {};
-
-// Private reserved challenge slots for WhatsApp invites: challengeCode -> { hostUsername, stake, gameType, playerCount, socketId, createdAt }
 let reservedChallenges = {};
 
-// Helper function for making HTTPS requests to Paystack API
 const makeHttpsRequest = (options, postData = null) => {
     return new Promise((resolve, reject) => {
         const req = https.request(options, (res) => {
@@ -55,7 +43,7 @@ const makeHttpsRequest = (options, postData = null) => {
 };
 
 // ==========================================
-// FULL EMOJI POOL & 4-EMOJI 1v1 HELPERS
+// FULL EMOJI POOL & 4-EMOJI HELPERS
 // ==========================================
 function buildAllEmojisPool() {
     const emojis = [];
@@ -77,15 +65,14 @@ function buildAllEmojisPool() {
         }
     };
 
-    addRange(0x1F600, 0x1F64F); // Faces & Emoticons
-    addRange(0x1F300, 0x1F5FF); // Misc Symbols & Pictographs
-    addRange(0x1F680, 0x1F6FF); // Transport & Map Symbols
-    addRange(0x1F900, 0x1F9FF); // Supplemental Symbols & Pictographs
-    addRange(0x1FA70, 0x1FAFF); // Symbols & Pictographs Extended-A
-    addRange(0x2600, 0x26FF);   // Misc Symbols
-    addRange(0x2700, 0x27BF);   // Dingbats
+    addRange(0x1F600, 0x1F64F);
+    addRange(0x1F300, 0x1F5FF);
+    addRange(0x1F680, 0x1F6FF);
+    addRange(0x1F900, 0x1F9FF);
+    addRange(0x1FA70, 0x1FAFF);
+    addRange(0x2600, 0x26FF);
+    addRange(0x2700, 0x27BF);
 
-    // Country Flag pairs (Regional Indicators A-Z)
     for (let i = 0x1F1E6; i <= 0x1F1FF; i++) {
         for (let j = 0x1F1E6; j <= 0x1F1FF; j++) {
             const flag = String.fromCodePoint(i) + String.fromCodePoint(j);
@@ -186,7 +173,7 @@ async function initDB() {
 initDB();
 
 // ==========================================
-// 1. SECURE PAYSTACK WEBHOOK ROUTE (USERNAME & EMAIL FALLBACK)
+// 1. SECURE PAYSTACK WEBHOOK ROUTE
 // ==========================================
 app.post('/paystack-webhook', express.raw({ type: 'application/json' }), async (req, res) => {
     const paystackSignature = req.headers['x-paystack-signature'];
@@ -416,12 +403,23 @@ app.post('/verify-bank-account', (req, res) => {
 });
 
 // ==========================================
-// 3. MULTI-GAME ENGINE HELPERS (TREASURE, WHOT 2P/3P & EMOJI QUESTION)
+// 3. MULTI-GAME ENGINE HELPERS
 // ==========================================
 let waitingPlayers = [];
 let activeRooms = {};
 let withdrawalLogs = [];
 let supportTickets = [];
+
+function normalizePlayerCount(count) {
+    return Number(count) === 3 ? 3 : 2;
+}
+
+function getGameLabel(gameType, playerCount) {
+    const pc = normalizePlayerCount(playerCount);
+    if (gameType === 'whot') return `Naija Whot (${pc}P)`;
+    if (gameType === 'emoji-question') return `Emoji Question (${pc}P)`;
+    return `Emoji Treasure Hunt (${pc}P)`;
+}
 
 function generateWhotDeck() {
     const deck = [];
@@ -551,11 +549,11 @@ async function settleMatchWinner(room, winner, gameLabel = 'Emoji Treasure Hunt'
 }
 
 function emitWhotQueueStatus(stake, playerCount) {
-    const pc = Number(playerCount) === 3 ? 3 : 2;
+    const pc = normalizePlayerCount(playerCount);
     const queuedForTier = waitingPlayers.filter(p =>
         p.gameType === 'whot' &&
         Number(p.stake) === Number(stake) &&
-        (Number(p.playerCount) === 3 ? 3 : 2) === pc &&
+        normalizePlayerCount(p.playerCount) === pc &&
         !p.challengeCode
     );
 
@@ -649,7 +647,7 @@ function createWhotRoom(roomId, matchedPlayers, numericStake, playerCount) {
 }
 
 // ==========================================
-// 4-EMOJI PICK-AND-GUESS 1v1 GAME LOOP
+// EMOJI QUESTION (2P & 3P) GAME LOOP
 // ==========================================
 function clearEqRoomTimer(room) {
     if (room && room.timer) {
@@ -665,6 +663,18 @@ function getEqScoresArray(room) {
     }));
 }
 
+function getEqGuesserIndices(room) {
+    const indices = [];
+    for (let i = 0; i < room.players.length; i++) {
+        if (i !== room.setterIndex) indices.push(i);
+    }
+    return indices;
+}
+
+function getEqTotalTurns(room) {
+    return room.players.length * 3; // 6 turns for 2P, 9 turns for 3P
+}
+
 async function finishEqMatch(roomId) {
     const room = activeRooms[roomId];
     if (!room || room.gameType !== 'emoji-question') return;
@@ -672,14 +682,13 @@ async function finishEqMatch(roomId) {
     clearEqRoomTimer(room);
     delete activeRooms[roomId];
 
-    const [p1Username, p2Username] = room.players;
-    const s1 = room.scores[1] || 0;
-    const s2 = room.scores[2] || 0;
     const scoresArr = getEqScoresArray(room);
+    const maxScore = Math.max(...scoresArr.map(s => s.score));
+    const topPlayers = scoresArr.filter(s => s.score === maxScore);
 
-    if (s1 === s2) {
+    if (topPlayers.length !== 1) {
         try {
-            await refundMatchStakes(room, 'Emoji Question 1v1 tied - Stake refunded');
+            await refundMatchStakes(room, `Emoji Question (${room.players.length}P) tied - Stake refunded`);
             io.to(roomId).emit('eq:match_over', {
                 roomId,
                 winnerId: null,
@@ -694,9 +703,9 @@ async function finishEqMatch(roomId) {
         return;
     }
 
-    const winner = s1 > s2 ? p1Username : p2Username;
+    const winner = topPlayers[0].username;
     try {
-        const payoutInfo = await settleMatchWinner(room, winner, 'Emoji Question 1v1');
+        const payoutInfo = await settleMatchWinner(room, winner, getGameLabel('emoji-question', room.players.length));
         io.to(roomId).emit('eq:match_over', {
             roomId,
             winnerId: winner,
@@ -718,28 +727,35 @@ function advanceEqTurn(roomId) {
     if (!room || room.gameType !== 'emoji-question') return;
     clearEqRoomTimer(room);
 
-    if (room.turnNumber >= EQ_TOTAL_TURNS && room.turnNumber % 2 === 0) {
-        const s1 = room.scores[1] || 0;
-        const s2 = room.scores[2] || 0;
-        if (s1 !== s2) {
+    const totalTurns = getEqTotalTurns(room);
+    const numPlayers = room.players.length;
+
+    if (room.turnNumber >= totalTurns && room.turnNumber % numPlayers === 0) {
+        const scoresArr = getEqScoresArray(room);
+        const maxScore = Math.max(...scoresArr.map(s => s.score));
+        const topPlayers = scoresArr.filter(s => s.score === maxScore);
+        if (topPlayers.length === 1) {
             return finishEqMatch(roomId);
         }
     }
 
     room.turnNumber += 1;
-    room.setterIndex = (room.turnNumber - 1) % 2;
+    room.setterIndex = (room.turnNumber - 1) % numPlayers;
     room.phase = 'SETTING';
     room.chosenEmojis = [];
     room.shuffledEmojis = [];
     room.secretEmoji = null;
+    room.guessesByPlayer = {};
 
     const setterName = room.players[room.setterIndex];
-    const guesserName = room.players[1 - room.setterIndex];
-    const roundNumber = Math.ceil(room.turnNumber / 2);
-    const isSuddenDeath = room.turnNumber > EQ_TOTAL_TURNS;
+    const guesserIndices = getEqGuesserIndices(room);
+    const guesserNames = guesserIndices.map(i => room.players[i]);
+    const roundNumber = Math.ceil(room.turnNumber / numPlayers);
+    const isSuddenDeath = room.turnNumber > totalTurns;
 
     io.to(roomId).emit('eq:turn_start', {
         roomId,
+        playerCount: numPlayers,
         turnNumber: room.turnNumber,
         roundNumber,
         isSuddenDeath,
@@ -747,8 +763,9 @@ function advanceEqTurn(roomId) {
         seconds: EQ_SET_SECONDS,
         setterId: setterName,
         setterName,
-        guesserId: guesserName,
-        guesserName,
+        guesserId: guesserNames[0] || '',
+        guesserName: guesserNames[0] || '',
+        guesserNames,
         scores: getEqScoresArray(room),
         emojiPool: EMOJI_POOL
     });
@@ -769,56 +786,71 @@ function beginEqGuessPhase(roomId, emojis, secretEmoji, wasAutoPicked = false) {
     room.chosenEmojis = emojis;
     room.secretEmoji = secretEmoji;
     room.shuffledEmojis = shuffleArray(emojis);
+    room.guessesByPlayer = {};
 
     const setterName = room.players[room.setterIndex];
-    const guesserName = room.players[1 - room.setterIndex];
+    const guesserNames = getEqGuesserIndices(room).map(i => room.players[i]);
 
     io.to(roomId).emit('eq:guess_phase', {
         roomId,
+        playerCount: room.players.length,
         turnNumber: room.turnNumber,
         phase: 'GUESSING',
         seconds: EQ_GUESS_SECONDS,
         setterId: setterName,
         setterName,
-        guesserId: guesserName,
-        guesserName,
+        guesserId: guesserNames[0] || '',
+        guesserName: guesserNames[0] || '',
+        guesserNames,
         options: room.shuffledEmojis,
         wasAutoPicked
     });
 
     room.timer = setTimeout(() => {
         if (!activeRooms[roomId] || room.phase !== 'GUESSING') return;
-        resolveEqTurn(roomId, null, true);
+        resolveEqTurn(roomId, true);
     }, EQ_GUESS_SECONDS * 1000);
 }
 
-function resolveEqTurn(roomId, guessedEmoji, timedOut = false) {
+function resolveEqTurn(roomId, timedOut = false) {
     const room = activeRooms[roomId];
     if (!room || room.gameType !== 'emoji-question' || room.phase !== 'GUESSING') return;
     clearEqRoomTimer(room);
 
     room.phase = 'RESULT';
     const setterPlayerNum = room.setterIndex + 1;
-    const guesserPlayerNum = (1 - room.setterIndex) + 1;
     const setterName = room.players[room.setterIndex];
-    const guesserName = room.players[1 - room.setterIndex];
+    const guesserIndices = getEqGuesserIndices(room);
+    const guesserNames = guesserIndices.map(i => room.players[i]);
 
-    const isCorrect = !timedOut && guessedEmoji === room.secretEmoji;
+    const correctGuessers = [];
+    guesserIndices.forEach(gIdx => {
+        const gName = room.players[gIdx];
+        const gChoice = room.guessesByPlayer ? room.guessesByPlayer[gName] : null;
+        if (gChoice && gChoice === room.secretEmoji) {
+            correctGuessers.push(gName);
+            room.scores[gIdx + 1] = (room.scores[gIdx + 1] || 0) + 1;
+        }
+    });
 
-    if (isCorrect) {
-        room.scores[guesserPlayerNum] = (room.scores[guesserPlayerNum] || 0) + 1;
-    } else {
+    const anyCorrect = correctGuessers.length > 0;
+    if (!anyCorrect) {
         room.scores[setterPlayerNum] = (room.scores[setterPlayerNum] || 0) + 1;
     }
 
-    const pointWinnerName = isCorrect ? guesserName : setterName;
+    const pointWinnerName = anyCorrect ? correctGuessers.join(' & ') : setterName;
+    const primaryGuessedEmoji = guesserNames.length === 1
+        ? (room.guessesByPlayer ? room.guessesByPlayer[guesserNames[0]] || null : null)
+        : (correctGuessers[0] || null);
 
     io.to(roomId).emit('eq:turn_result', {
         roomId,
         turnNumber: room.turnNumber,
-        isCorrect,
+        isCorrect: anyCorrect,
         timedOut,
-        guessedEmoji,
+        guessedEmoji: primaryGuessedEmoji,
+        guessesByPlayer: room.guessesByPlayer || {},
+        correctGuessers,
         secretEmoji: room.secretEmoji,
         pointWinnerId: pointWinnerName,
         pointWinnerName,
@@ -837,8 +869,65 @@ function startEqMatch(roomId) {
     room.turnNumber = 0;
     room.setterIndex = 0;
     room.phase = 'SETTING';
-    room.scores = { 1: 0, 2: 0 };
+    room.guessesByPlayer = {};
+    room.scores = {};
+    room.players.forEach((_, idx) => { room.scores[idx + 1] = 0; });
     advanceEqTurn(roomId);
+}
+
+function createRoomFromMatchedPlayers(matchedPlayers, numericStake, gameType, requiredPlayers) {
+    const roomId = `${gameType}_room_` + Date.now() + '_' + Math.floor(Math.random() * 1000);
+    matchedPlayers.forEach(p => {
+        const s = io.sockets.sockets.get(p.socketId);
+        if (s) s.join(roomId);
+    });
+
+    const playerUsernames = matchedPlayers.map(p => p.username);
+
+    if (gameType === 'whot') {
+        createWhotRoom(roomId, matchedPlayers, numericStake, requiredPlayers);
+    } else if (gameType === 'emoji-question') {
+        activeRooms[roomId] = {
+            gameType: 'emoji-question',
+            playerCount: requiredPlayers,
+            players: [...playerUsernames],
+            initialPlayers: [...playerUsernames],
+            stake: numericStake,
+            turnNumber: 0,
+            setterIndex: 0,
+            phase: 'SETTING',
+            chosenEmojis: [],
+            shuffledEmojis: [],
+            secretEmoji: null,
+            guessesByPlayer: {},
+            scores: {},
+            timer: null
+        };
+        startEqMatch(roomId);
+    } else {
+        const targetEmojis = ['💎', '🔑', '👑', '🪙', '🏆'];
+        const targetEmoji = targetEmojis[Math.floor(Math.random() * targetEmojis.length)];
+        const winningIndex = Math.floor(Math.random() * 40);
+
+        activeRooms[roomId] = {
+            gameType: 'treasure',
+            playerCount: requiredPlayers,
+            players: [...playerUsernames],
+            initialPlayers: [...playerUsernames],
+            stake: numericStake,
+            targetEmoji,
+            winningIndex,
+            turn: playerUsernames[0]
+        };
+
+        io.to(roomId).emit('match_found', {
+            roomId,
+            playerCount: requiredPlayers,
+            players: [...playerUsernames],
+            targetEmoji,
+            winningIndex
+        });
+    }
 }
 
 // ==========================================
@@ -852,52 +941,76 @@ io.on('connection', (socket) => {
     const broadcastLoungeStats = () => {
         let waitingCounts = {};
         let activeCounts = {};
+        let treasure3WaitingCounts = {};
+        let treasure3ActiveCounts = {};
         let whot2WaitingCounts = {};
         let whot2ActiveCounts = {};
         let whot3WaitingCounts = {};
         let whot3ActiveCounts = {};
         let eqWaitingCounts = {};
         let eqActiveCounts = {};
+        let eq3WaitingCounts = {};
+        let eq3ActiveCounts = {};
 
         waitingPlayers.forEach(p => {
+            const pc = normalizePlayerCount(p.playerCount);
             if (p.gameType === 'whot') {
-                const pc = Number(p.playerCount) === 3 ? 3 : 2;
                 if (pc === 3) {
                     whot3WaitingCounts[p.stake] = (whot3WaitingCounts[p.stake] || 0) + 1;
                 } else {
                     whot2WaitingCounts[p.stake] = (whot2WaitingCounts[p.stake] || 0) + 1;
                 }
             } else if (p.gameType === 'emoji-question') {
-                eqWaitingCounts[p.stake] = (eqWaitingCounts[p.stake] || 0) + 1;
+                if (pc === 3) {
+                    eq3WaitingCounts[p.stake] = (eq3WaitingCounts[p.stake] || 0) + 1;
+                } else {
+                    eqWaitingCounts[p.stake] = (eqWaitingCounts[p.stake] || 0) + 1;
+                }
             } else {
-                waitingCounts[p.stake] = (waitingCounts[p.stake] || 0) + 1;
+                if (pc === 3) {
+                    treasure3WaitingCounts[p.stake] = (treasure3WaitingCounts[p.stake] || 0) + 1;
+                } else {
+                    waitingCounts[p.stake] = (waitingCounts[p.stake] || 0) + 1;
+                }
             }
         });
 
         Object.values(activeRooms).forEach(room => {
+            const pc = normalizePlayerCount(room.playerCount || room.players.length);
             if (room.gameType === 'whot') {
-                const pc = Number(room.playerCount) === 3 ? 3 : 2;
                 if (pc === 3) {
                     whot3ActiveCounts[room.stake] = (whot3ActiveCounts[room.stake] || 0) + room.players.length;
                 } else {
                     whot2ActiveCounts[room.stake] = (whot2ActiveCounts[room.stake] || 0) + room.players.length;
                 }
             } else if (room.gameType === 'emoji-question') {
-                eqActiveCounts[room.stake] = (eqActiveCounts[room.stake] || 0) + room.players.length;
+                if (pc === 3) {
+                    eq3ActiveCounts[room.stake] = (eq3ActiveCounts[room.stake] || 0) + room.players.length;
+                } else {
+                    eqActiveCounts[room.stake] = (eqActiveCounts[room.stake] || 0) + room.players.length;
+                }
             } else {
-                activeCounts[room.stake] = (activeCounts[room.stake] || 0) + room.players.length;
+                if (pc === 3) {
+                    treasure3ActiveCounts[room.stake] = (treasure3ActiveCounts[room.stake] || 0) + room.players.length;
+                } else {
+                    activeCounts[room.stake] = (activeCounts[room.stake] || 0) + room.players.length;
+                }
             }
         });
 
         io.emit('lounge_stats_update', {
             waitingCounts,
             activeCounts,
+            treasure3WaitingCounts,
+            treasure3ActiveCounts,
             whotWaitingCounts: whot2WaitingCounts,
             whotActiveCounts: whot2ActiveCounts,
             whot3WaitingCounts,
             whot3ActiveCounts,
             eqWaitingCounts,
-            eqActiveCounts
+            eqActiveCounts,
+            eq3WaitingCounts,
+            eq3ActiveCounts
         });
     };
 
@@ -917,12 +1030,11 @@ io.on('connection', (socket) => {
         socket.authUsername = username;
     });
 
-    // Handle WhatsApp Private Challenge Room Creation (supports 2P & 3P Whot)
     socket.on('create_challenge', (data, callback) => {
         const { username, stake, gameType, playerCount } = data;
         if (!username || !stake || !gameType) return callback({ success: false });
 
-        const requiredPlayers = (gameType === 'whot' && Number(playerCount) === 3) ? 3 : 2;
+        const requiredPlayers = normalizePlayerCount(playerCount);
         const challengeCode = crypto.randomBytes(6).toString('hex');
         reservedChallenges[challengeCode] = {
             socketId: socket.id,
@@ -948,7 +1060,6 @@ io.on('connection', (socket) => {
         callback({ success: true, challengeCode, playerCount: requiredPlayers });
     });
 
-    // Accept & Join Private Challenge Room (supports 2P & 3P Whot)
     socket.on('accept_challenge', async (data, callback) => {
         const { username, challengeCode } = data;
         const challenge = reservedChallenges[challengeCode];
@@ -963,7 +1074,7 @@ io.on('connection', (socket) => {
 
         const numericStake = challenge.stake;
         const gameType = challenge.gameType;
-        const requiredPlayers = challenge.playerCount || 2;
+        const requiredPlayers = normalizePlayerCount(challenge.playerCount);
 
         const userRes = await pool.query('SELECT balance FROM users WHERE username = $1', [username]);
         if (userRes.rows.length === 0 || parseFloat(userRes.rows[0].balance) < numericStake) {
@@ -1023,11 +1134,7 @@ io.on('connection', (socket) => {
                 }
             }
 
-            let gameLabel = gameType === 'whot'
-                ? `Naija Whot (${requiredPlayers}P)`
-                : gameType === 'emoji-question'
-                    ? 'Emoji Question 1v1'
-                    : 'Emoji Treasure Hunt';
+            const gameLabel = getGameLabel(gameType, requiredPlayers);
 
             for (const p of matchedPlayers) {
                 await client.query('UPDATE users SET balance = balance - $1 WHERE username = $2', [numericStake, p.username]);
@@ -1039,52 +1146,7 @@ io.on('connection', (socket) => {
 
             await client.query('COMMIT');
 
-            const roomId = `${gameType}_room_` + Date.now() + '_' + Math.floor(Math.random() * 1000);
-            matchedPlayers.forEach(p => {
-                const s = io.sockets.sockets.get(p.socketId);
-                if (s) s.join(roomId);
-            });
-
-            if (gameType === 'whot') {
-                createWhotRoom(roomId, matchedPlayers, numericStake, requiredPlayers);
-            } else if (gameType === 'emoji-question') {
-                activeRooms[roomId] = {
-                    gameType: 'emoji-question',
-                    players: [matchedPlayers[0].username, matchedPlayers[1].username],
-                    initialPlayers: [matchedPlayers[0].username, matchedPlayers[1].username],
-                    stake: numericStake,
-                    turnNumber: 0,
-                    setterIndex: 0,
-                    phase: 'SETTING',
-                    chosenEmojis: [],
-                    shuffledEmojis: [],
-                    secretEmoji: null,
-                    scores: { 1: 0, 2: 0 },
-                    timer: null
-                };
-                startEqMatch(roomId);
-            } else {
-                const targetEmojis = ['💎', '🔑', '👑', '🪙', '🏆'];
-                const targetEmoji = targetEmojis[Math.floor(Math.random() * targetEmojis.length)];
-                const winningIndex = Math.floor(Math.random() * 40);
-
-                activeRooms[roomId] = {
-                    gameType: 'treasure',
-                    players: [matchedPlayers[0].username, matchedPlayers[1].username],
-                    initialPlayers: [matchedPlayers[0].username, matchedPlayers[1].username],
-                    stake: numericStake,
-                    targetEmoji,
-                    winningIndex,
-                    turn: matchedPlayers[0].username
-                };
-
-                io.to(roomId).emit('match_found', {
-                    roomId,
-                    players: [matchedPlayers[0].username, matchedPlayers[1].username],
-                    targetEmoji,
-                    winningIndex
-                });
-            }
+            createRoomFromMatchedPlayers(matchedPlayers, numericStake, gameType, requiredPlayers);
 
             callback({ success: true, gameType, playerCount: requiredPlayers });
         } catch (err) {
@@ -1407,12 +1469,12 @@ io.on('connection', (socket) => {
     });
 
     // ==========================================
-    // UNIFIED MULTI-GAME QUEUE (TREASURE, WHOT 2P/3P & EMOJI QUESTION)
+    // UNIFIED MULTI-GAME QUEUE (2P & 3P FOR ALL GAMES)
     // ==========================================
     socket.on('join_queue', async (data) => {
         const { username, stake, gameType = 'treasure', playerCount = 2 } = data;
         const numericStake = Number(stake);
-        const requiredPlayers = (gameType === 'whot' && Number(playerCount) === 3) ? 3 : 2;
+        const requiredPlayers = normalizePlayerCount(playerCount);
 
         if (username) {
             activeUserSessions[username] = socket.id;
@@ -1430,7 +1492,7 @@ io.on('connection', (socket) => {
         const matchingOpponents = waitingPlayers.filter(p =>
             Number(p.stake) === numericStake &&
             p.gameType === gameType &&
-            (Number(p.playerCount) === 3 ? 3 : 2) === requiredPlayers &&
+            normalizePlayerCount(p.playerCount) === requiredPlayers &&
             !p.challengeCode
         );
 
@@ -1457,11 +1519,7 @@ io.on('connection', (socket) => {
                     }
                 }
 
-                let gameLabel = gameType === 'whot'
-                    ? `Naija Whot (${requiredPlayers}P)`
-                    : gameType === 'emoji-question'
-                        ? 'Emoji Question 1v1'
-                        : 'Emoji Treasure Hunt';
+                const gameLabel = getGameLabel(gameType, requiredPlayers);
 
                 for (const p of matchedPlayers) {
                     await client.query('UPDATE users SET balance = balance - $1 WHERE username = $2', [numericStake, p.username]);
@@ -1473,52 +1531,7 @@ io.on('connection', (socket) => {
 
                 await client.query('COMMIT');
 
-                const roomId = `${gameType}_room_` + Date.now() + '_' + Math.floor(Math.random() * 1000);
-                matchedPlayers.forEach(p => {
-                    const s = io.sockets.sockets.get(p.socketId);
-                    if (s) s.join(roomId);
-                });
-
-                if (gameType === 'whot') {
-                    createWhotRoom(roomId, matchedPlayers, numericStake, requiredPlayers);
-                } else if (gameType === 'emoji-question') {
-                    activeRooms[roomId] = {
-                        gameType: 'emoji-question',
-                        players: [matchedPlayers[0].username, matchedPlayers[1].username],
-                        initialPlayers: [matchedPlayers[0].username, matchedPlayers[1].username],
-                        stake: numericStake,
-                        turnNumber: 0,
-                        setterIndex: 0,
-                        phase: 'SETTING',
-                        chosenEmojis: [],
-                        shuffledEmojis: [],
-                        secretEmoji: null,
-                        scores: { 1: 0, 2: 0 },
-                        timer: null
-                    };
-                    startEqMatch(roomId);
-                } else {
-                    const targetEmojis = ['💎', '🔑', '👑', '🪙', '🏆'];
-                    const targetEmoji = targetEmojis[Math.floor(Math.random() * targetEmojis.length)];
-                    const winningIndex = Math.floor(Math.random() * 40);
-
-                    activeRooms[roomId] = {
-                        gameType: 'treasure',
-                        players: [matchedPlayers[0].username, matchedPlayers[1].username],
-                        initialPlayers: [matchedPlayers[0].username, matchedPlayers[1].username],
-                        stake: numericStake,
-                        targetEmoji,
-                        winningIndex,
-                        turn: matchedPlayers[0].username
-                    };
-
-                    io.to(roomId).emit('match_found', {
-                        roomId,
-                        players: [matchedPlayers[0].username, matchedPlayers[1].username],
-                        targetEmoji,
-                        winningIndex
-                    });
-                }
+                createRoomFromMatchedPlayers(matchedPlayers, numericStake, gameType, requiredPlayers);
 
             } catch (err) {
                 await client.query('ROLLBACK');
@@ -1537,7 +1550,7 @@ io.on('connection', (socket) => {
     });
 
     // ==========================================
-    // EMOJI QUESTION 1v1 (4-EMOJI PICK & GUESS) EVENTS
+    // EMOJI QUESTION (2P & 3P) EVENTS
     // ==========================================
     socket.on('eq:submit_set', (data) => {
         const { roomId, username, emojis, secretEmoji } = data || {};
@@ -1565,24 +1578,37 @@ io.on('connection', (socket) => {
         const room = activeRooms[roomId];
         if (!room || room.gameType !== 'emoji-question' || room.phase !== 'GUESSING') return;
 
-        const guesserName = room.players[1 - room.setterIndex];
         const actorName = username || socket.authUsername;
-        if (actorName !== guesserName) return;
+        const guesserNames = getEqGuesserIndices(room).map(i => room.players[i]);
+        if (!guesserNames.includes(actorName)) return;
 
         const pickedGuess = typeof emoji === 'string' ? emoji.trim() : '';
         if (!pickedGuess || !room.shuffledEmojis.includes(pickedGuess)) return;
 
-        resolveEqTurn(roomId, pickedGuess, false);
+        room.guessesByPlayer = room.guessesByPlayer || {};
+        room.guessesByPlayer[actorName] = pickedGuess;
+
+        const allGuessersSubmitted = guesserNames.every(gName => Boolean(room.guessesByPlayer[gName]));
+        if (allGuessersSubmitted) {
+            resolveEqTurn(roomId, false);
+        }
     });
 
     // ==========================================
-    // EMOJI TREASURE HUNT EVENTS
+    // EMOJI TREASURE HUNT (2P & 3P) EVENTS
     // ==========================================
     socket.on('play_turn', (data) => {
-        const { roomId, index, decoyEmoji } = data;
+        const { roomId, index, decoyEmoji, username } = data;
         const room = activeRooms[roomId];
-        if (room) {
-            socket.to(roomId).emit('opponent_played', { index, decoyEmoji });
+        if (room && room.gameType === 'treasure') {
+            const actor = username || socket.authUsername || room.turn;
+            const list = room.players || [];
+            const idx = list.indexOf(actor);
+            const nextTurn = list.length > 0
+                ? list[(idx === -1 ? 0 : idx + 1) % list.length]
+                : null;
+            if (nextTurn) room.turn = nextTurn;
+            socket.to(roomId).emit('opponent_played', { index, decoyEmoji, nextTurn });
         }
     });
 
@@ -1592,7 +1618,8 @@ io.on('connection', (socket) => {
         if (room && room.gameType === 'treasure') {
             delete activeRooms[roomId];
             try {
-                const payoutInfo = await settleMatchWinner(room, winner, 'Emoji Treasure Hunt');
+                const label = getGameLabel('treasure', room.playerCount || room.players.length);
+                const payoutInfo = await settleMatchWinner(room, winner, label);
                 io.to(roomId).emit('game_over', { 
                     winner, 
                     reason: 'treasure_found', 
@@ -1681,7 +1708,7 @@ io.on('connection', (socket) => {
         if (playerHand.length === 0) {
             delete activeRooms[roomId];
             try {
-                const label = `Naija Whot (${room.playerCount || room.players.length}P)`;
+                const label = getGameLabel('whot', room.playerCount || room.players.length);
                 const payoutInfo = await settleMatchWinner(room, username, label);
                 io.to(roomId).emit('whot_game_over', {
                     winner: username,
@@ -1977,6 +2004,16 @@ io.on('connection', (socket) => {
                         continue;
                     }
 
+                    if (room.gameType === 'treasure' && room.players.length >= 3) {
+                        const nextTurn = room.turn === socket.authUsername
+                            ? room.players[(room.players.indexOf(socket.authUsername) + 1) % room.players.length]
+                            : room.turn;
+                        room.players = room.players.filter(p => p !== socket.authUsername);
+                        room.turn = nextTurn;
+                        io.to(roomId).emit('player_left_room', { username: socket.authUsername, nextTurn });
+                        continue;
+                    }
+
                     const winner = room.players.find(p => p !== socket.authUsername);
                     clearEqRoomTimer(room);
                     delete activeRooms[roomId];
@@ -1992,7 +2029,7 @@ io.on('connection', (socket) => {
                                 commissionPercent: payoutInfo.commissionPercent
                             });
                         } else if (room.gameType === 'emoji-question') {
-                            const payoutInfo = await settleMatchWinner(room, winner, 'Emoji Question 1v1 (Opponent Disconnected)');
+                            const payoutInfo = await settleMatchWinner(room, winner, 'Emoji Question (Opponent Disconnected)');
                             io.to(roomId).emit('eq:match_over', {
                                 roomId,
                                 winnerId: winner,
