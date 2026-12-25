@@ -264,8 +264,11 @@ app.get('/manifest.json', (req, res) => {
 });
 
 app.get('/.well-known/assetlinks.json', (req, res) => {
-    res.type('application/json');
-    res.sendFile(path.join(__dirname, 'public', '.well-known', 'assetlinks.json'));
+  const filePath = path.join(__dirname, 'public', '.well-known', 'assetlinks.json');
+  res.type('application/json');
+  res.sendFile(filePath, (err) => {
+    if (err) res.status(404).json({ error: 'assetlinks.json not found', detail: err.code });
+  });
 });
 
 app.use('/icons', express.static(path.join(__dirname, 'public', 'icons')));
