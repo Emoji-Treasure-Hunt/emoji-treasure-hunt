@@ -258,7 +258,17 @@ app.post('/paystack-webhook', express.raw({ type: 'application/json' }), async (
 // ==========================================
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+app.get('/manifest.json', (req, res) => {
+    res.type('application/manifest+json');
+    res.sendFile(path.join(__dirname, 'public', 'manifest.json'));
+});
 
+app.get('/.well-known/assetlinks.json', (req, res) => {
+    res.type('application/json');
+    res.sendFile(path.join(__dirname, 'public', '.well-known', 'assetlinks.json'));
+});
+
+app.use('/icons', express.static(path.join(__dirname, 'public', 'icons')));
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'money.html'));
 });
